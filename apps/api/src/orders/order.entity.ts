@@ -1,0 +1,48 @@
+import { OrderStatus } from '@restaurant/types';
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany,
+  OneToOne,
+} from 'typeorm';
+import { OrderItem } from './order-item.entity';
+import { Payment } from '../payments/payment.entity';
+
+@Entity('orders')
+export class Order {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column({ type: 'int', unique: true })
+  orderNumber: number;
+
+  @Column({ type: 'enum', enum: OrderStatus, default: OrderStatus.PENDING })
+  status: OrderStatus;
+
+  @Column({ type: 'decimal', precision: 12, scale: 0 })
+  totalAmount: number;
+
+  @Column({ nullable: true })
+  customerName: string;
+
+  @Column({ nullable: true })
+  customerPhone: string;
+
+  @Column({ nullable: true, type: 'text' })
+  customerNote: string;
+
+  @OneToMany(() => OrderItem, (item) => item.order, { cascade: true, eager: true })
+  items: OrderItem[];
+
+  @OneToOne(() => Payment, (payment) => payment.order, { cascade: true, eager: true })
+  payment: Payment;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+}
