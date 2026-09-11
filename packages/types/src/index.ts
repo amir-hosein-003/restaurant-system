@@ -24,6 +24,11 @@ export enum PaymentStatus {
   CANCELLED = 'CANCELLED',
 }
 
+export enum TableStatus {
+  EMPTY = 'EMPTY',
+  OCCUPIED = 'OCCUPIED',
+}
+
 export interface Category {
   id: string;
   name: string;
@@ -82,6 +87,22 @@ export interface Order {
   customerNote?: string;
   items: OrderItem[];
   payment?: Payment;
+  tableId?: string;
+  table?: RestaurantTable;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RestaurantTable {
+  id: string;
+  name?: string;
+  code: string;
+  isActive: boolean;
+  allowOrders: boolean;
+  status: TableStatus;
+  activeOrder?: Order | null;
+  orderCount?: number;
+  activeOrderCount?: number;
   createdAt: string;
   updatedAt: string;
 }
@@ -169,6 +190,7 @@ export interface CreateOrderRequest {
   customerName?: string;
   customerPhone?: string;
   customerNote?: string;
+  tableCode?: string;
 }
 
 export const ORDER_STATUS_TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {

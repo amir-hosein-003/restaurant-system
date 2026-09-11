@@ -20,6 +20,7 @@ import { clearToken } from '@/lib/api-client';
 const navItems = [
   { href: '/', label: 'داشبورد', icon: LayoutDashboard },
   { href: '/orders', label: 'سفارش‌ها', icon: ShoppingBag },
+  { href: '/tables', label: 'میزها', icon: UtensilsCrossed },
   { href: '/menu', label: 'منو', icon: UtensilsCrossed },
   { href: '/categories', label: 'دسته‌بندی‌ها', icon: FolderOpen },
   { href: '/analytics', label: 'تحلیل و درآمد', icon: BarChart3 },

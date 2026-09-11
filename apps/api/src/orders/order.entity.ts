@@ -7,9 +7,12 @@ import {
   UpdateDateColumn,
   OneToMany,
   OneToOne,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { OrderItem } from './order-item.entity';
 import { Payment } from '../payments/payment.entity';
+import { Table } from '../tables/table.entity';
 
 @Entity('orders')
 export class Order {
@@ -33,6 +36,13 @@ export class Order {
 
   @Column({ nullable: true, type: 'text' })
   customerNote: string;
+
+  @Column({ nullable: true })
+  tableId: string;
+
+  @ManyToOne(() => Table, (table) => table.orders, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'tableId' })
+  table: Table;
 
   @OneToMany(() => OrderItem, (item) => item.order, { cascade: true, eager: true })
   items: OrderItem[];

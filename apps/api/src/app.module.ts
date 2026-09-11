@@ -11,6 +11,7 @@ import { PaymentsModule } from './payments/payments.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { SettingsModule } from './settings/settings.module';
 import { UploadsModule } from './uploads/uploads.module';
+import { TablesModule } from './tables/tables.module';
 import { User } from './users/user.entity';
 import { Category } from './categories/category.entity';
 import { MenuItem } from './menu/menu-item.entity';
@@ -18,6 +19,7 @@ import { Order } from './orders/order.entity';
 import { OrderItem } from './orders/order-item.entity';
 import { Payment } from './payments/payment.entity';
 import { RestaurantSettings } from './settings/restaurant-settings.entity';
+import { Table } from './tables/table.entity';
 
 @Module({
   imports: [
@@ -29,7 +31,7 @@ import { RestaurantSettings } from './settings/restaurant-settings.entity';
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
         url: config.get<string>('DATABASE_URL'),
-        entities: [User, Category, MenuItem, Order, OrderItem, Payment, RestaurantSettings],
+        entities: [User, Category, MenuItem, Order, OrderItem, Payment, RestaurantSettings, Table],
         synchronize: config.get('NODE_ENV') !== 'production',
         logging: config.get('NODE_ENV') === 'development',
       }),
@@ -42,6 +44,7 @@ import { RestaurantSettings } from './settings/restaurant-settings.entity';
     AnalyticsModule,
     SettingsModule,
     UploadsModule,
+    TablesModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

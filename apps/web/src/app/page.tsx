@@ -1,15 +1,29 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { apiFetch } from '@/lib/api-client';
 import { MenuItemCard } from '@/components/menu-item-card';
 import { Skeleton } from '@restaurant/ui';
 import type { Category, MenuItem, PaginatedResponse } from '@restaurant/types';
 import { cn } from '@restaurant/ui';
+import { useTableStore } from '@/store/table-store';
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const setTableCode = useTableStore((state) => state.setTableCode);
+  const clearTableCode = useTableStore((state) => state.clearTableCode);
+
+  useEffect(() => {
+    const desk = searchParams.get('desk');
+    if (desk && /^\d{5}$/.test(desk)) {
+      setTableCode(desk);
+      return;
+    }
+    clearTableCode();
+  }, [searchParams, setTableCode, clearTableCode]);
 
   const { data: categories, isLoading: categoriesLoading } = useQuery({
     queryKey: ['categories'],

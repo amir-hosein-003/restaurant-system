@@ -10,6 +10,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Button, formatPrice, Input, Label, Textarea, Card, CardContent } from '@restaurant/ui';
 import { PaymentMethod } from '@restaurant/types';
 import { useCartStore } from '@/store/cart-store';
+import { useTableStore } from '@/store/table-store';
 import { apiFetch } from '@/lib/api-client';
 import type { Order, RestaurantSettings } from '@restaurant/types';
 
@@ -25,6 +26,7 @@ type CheckoutForm = z.infer<typeof checkoutSchema>;
 export default function CheckoutPage() {
   const router = useRouter();
   const { items, subtotal, clearCart } = useCartStore();
+  const tableCode = useTableStore((state) => state.tableCode);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -66,6 +68,7 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           items: items.map((i) => ({ menuItemId: i.menuItem.id, quantity: i.quantity })),
           paymentMethod: data.paymentMethod,
+          tableCode: tableCode || undefined,
           customerName: data.customerName,
           customerPhone: data.customerPhone,
           customerNote: data.customerNote,

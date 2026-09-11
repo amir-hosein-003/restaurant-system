@@ -4,18 +4,15 @@ import {
   PaymentMethod,
   PaymentStatus,
 } from '@restaurant/types';
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-} from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository, DataSource } from 'typeorm';
+import { Repository, DataSource, In } from 'typeorm';
 import { Order } from './order.entity';
 import { OrderItem } from './order-item.entity';
 import { Payment } from '../payments/payment.entity';
 import { MenuService } from '../menu/menu.service';
 import { SettingsService } from '../settings/settings.service';
+import { Table } from '../tables/table.entity';
 import { CreateOrderDto, UpdateOrderStatusDto, OrdersQueryDto } from './dto/order.dto';
 
 @Injectable()
@@ -24,12 +21,40 @@ export class OrdersService {
     @InjectRepository(Order) private ordersRepo: Repository<Order>,
     @InjectRepository(OrderItem) private orderItemsRepo: Repository<OrderItem>,
     @InjectRepository(Payment) private paymentsRepo: Repository<Payment>,
+    @InjectRepository(Table) private tablesRepo: Repository<Table>,
     private menuService: MenuService,
     private settingsService: SettingsService,
     private dataSource: DataSource,
   ) {}
 
   async create(dto: CreateOrderDto) {
+    let table: Table | null = null;
+    if (dto.tableCode) {
+      table = await this.tablesRepo.findOne({ where: { code: dto.tableCode } });
+      if (!table) {
+        throw new BadRequestException('کد میز نامعتبر است');
+      }
+      if (!table.isActive) {
+        throw new BadRequestException('این میز غیرفعال است');
+      }
+      if (!table.allowOrders) {
+        throw new BadRequestException('این میز اجازه ثبت سفارش ندارد');
+      }
+      const activeOrder = await this.ordersRepo.findOne({
+        where: {
+          tableId: table.id,
+          status: In([
+            OrderStatus.PENDING,
+            OrderStatus.CONFIRMED,
+            OrderStatus.PREPARING,
+            OrderStatus.READY,
+          ]),
+        },
+      });
+      if (activeOrder) {
+        throw new BadRequestException('این میز در حال حاضر مشغول است');
+      }
+    }
     const settings = await this.settingsService.get();
     if (!settings.orderingEnabled) {
       throw new BadRequestException('سفارش‌گیری در حال حاضر غیرفعال است');
@@ -87,6 +112,7 @@ export class OrdersService {
         orderNumber,
         status: OrderStatus.PENDING,
         totalAmount,
+        tableId: table ? table.id : undefined,
         customerName: dto.customerName,
         customerPhone: dto.customerPhone,
         customerNote: dto.customerNote,
@@ -109,17 +135,17 @@ export class OrdersService {
       console.log('8. payment: ', payment);
 
       console.log('9. savedOrder: ', savedOrder);
-      
+
       // return await this.findOne(savedOrder.id);
       const orderWithRelations = await manager.findOne(Order, {
         where: { id: savedOrder.id },
-        relations: ['items', 'payment'],
+        relations: ['items', 'payment', 'table'],
       });
-    
+
       if (!orderWithRelations) {
         throw new NotFoundException('سفارش یافت نشد');
       }
-    
+
       return this.formatOrder(orderWithRelations);
     });
   }
@@ -133,6 +159,7 @@ export class OrdersService {
       .createQueryBuilder('order')
       .leftJoinAndSelect('order.items', 'items')
       .leftJoinAndSelect('order.payment', 'payment')
+      .leftJoinAndSelect('order.table', 'table')
       .orderBy('order.createdAt', 'DESC');
 
     if (query.status) {
@@ -164,7 +191,7 @@ export class OrdersService {
   async findOne(id: string) {
     const order = await this.ordersRepo.findOne({
       where: { id },
-      relations: ['items', 'payment'],
+      relations: ['items', 'payment', 'table'],
     });
     if (!order) throw new NotFoundException('سفارش یافت نشد');
     return this.formatOrder(order);
@@ -237,6 +264,19 @@ export class OrdersService {
       customerName: order.customerName,
       customerPhone: order.customerPhone,
       customerNote: order.customerNote,
+      tableId: order.tableId,
+      table: order.table
+        ? {
+            id: order.table.id,
+            name: order.table.name,
+            code: order.table.code,
+            isActive: order.table.isActive,
+            allowOrders: order.table.allowOrders,
+            status: 'EMPTY',
+            createdAt: order.table.createdAt.toISOString(),
+            updatedAt: order.table.updatedAt.toISOString(),
+          }
+        : undefined,
       items: order.items?.map((i) => ({
         id: i.id,
         menuItemId: i.menuItemId,

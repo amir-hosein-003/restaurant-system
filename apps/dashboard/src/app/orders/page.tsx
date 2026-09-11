@@ -86,6 +86,7 @@ export default function OrdersPage() {
           <thead className="border-b bg-muted/50">
             <tr>
               <th className="p-3 text-right font-medium">شماره</th>
+              <th className="p-3 text-right font-medium">میز</th>
               <th className="p-3 text-right font-medium">مبلغ</th>
               <th className="p-3 text-right font-medium">پرداخت</th>
               <th className="p-3 text-right font-medium">وضعیت</th>
@@ -103,7 +104,7 @@ export default function OrdersPage() {
               : data?.data.length === 0
                 ? (
                     <tr>
-                      <td colSpan={6} className="p-8 text-center text-muted-foreground">
+                      <td colSpan={7} className="p-8 text-center text-muted-foreground">
                         هنوز سفارشی ثبت نشده است.
                       </td>
                     </tr>
@@ -111,6 +112,7 @@ export default function OrdersPage() {
                 : data?.data.map((order) => (
                     <tr key={order.id} className="border-b hover:bg-muted/30">
                       <td className="p-3 font-medium">#{order.orderNumber}</td>
+                      <td className="p-3">{order.table?.code ? `#${order.table.code}` : '—'}</td>
                       <td className="p-3">{formatPrice(order.totalAmount)}</td>
                       <td className="p-3">
                         <div className="flex flex-col gap-1">
