@@ -14,7 +14,7 @@ describe('table utilities', () => {
     const status = getTableStatusFromOrders([
       { status: OrderStatus.PENDING },
       { status: OrderStatus.COMPLETED },
-    ] as any);
+    ]);
 
     expect(status).toBe('OCCUPIED');
   });
@@ -23,7 +23,7 @@ describe('table utilities', () => {
     const status = getTableStatusFromOrders([
       { status: OrderStatus.COMPLETED },
       { status: OrderStatus.CANCELLED },
-    ] as any);
+    ]);
 
     expect(status).toBe('EMPTY');
   });

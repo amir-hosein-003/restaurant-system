@@ -6,7 +6,7 @@
     "build": "nest build",
     "dev": "nest start --watch",
     "start": "node dist/main",
-    "lint": "eslint \"{src,test}/**/*.ts\"",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "jest",
     "seed": "ts-node -r tsconfig-paths/register src/database/seed.ts"

@@ -7,7 +7,7 @@ import { authFetch } from '@/lib/api-client';
 import { Button, Input, Label, Textarea, Card, CardContent, Skeleton } from '@restaurant/ui';
 import type { RestaurantSettings } from '@restaurant/types';
 
-const DAY_NAMES = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
+// const DAY_NAMES = ['یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'];
 
 export default function SettingsPage() {
   const queryClient = useQueryClient();

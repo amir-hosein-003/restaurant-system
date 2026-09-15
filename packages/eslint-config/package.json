@@ -2,5 +2,15 @@
   "name": "@restaurant/eslint-config",
   "version": "0.0.0",
   "private": true,
-  "files": ["index.js", "next.js", "nestjs.js"]
+  "type": "module",
+  "exports": {
+    "./base": "./base.js",
+    "./nestjs": "./nestjs.js",
+    "./next": "./next.js"
+  },
+  "files": [
+    "base.js",
+    "nestjs.js",
+    "next.js"
+  ]
 }

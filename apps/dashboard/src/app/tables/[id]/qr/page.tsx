@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -16,12 +15,9 @@ export default function TableQrPage() {
     queryFn: () => authFetch<RestaurantTable>(`/tables/${id}`),
   });
 
-  const customerUrl = useMemo(() => {
-    if (!table?.code || typeof window === 'undefined') return '';
-    const url = new URL('/', "http://localhost:3000");
-    url.searchParams.set('desk', table.code);
-    return url.toString();
-  }, [table?.code]);
+const customerUrl = table?.code
+  ? `${window.location.origin}/?desk=${table.code}`
+  : '';
 
   if (isLoading) return <Skeleton className="h-80 w-full" />;
   if (!table) return <p>میز یافت نشد.</p>;
