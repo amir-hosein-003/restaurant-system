@@ -15,9 +15,7 @@ export default function TableQrPage() {
     queryFn: () => authFetch<RestaurantTable>(`/tables/${id}`),
   });
 
-const customerUrl = table?.code
-  ? `${window.location.origin}/?desk=${table.code}`
-  : '';
+  const customerUrl = table?.code ? `${process.env.WEB_URL}/?desk=${table.code}` : '';
 
   if (isLoading) return <Skeleton className="h-80 w-full" />;
   if (!table) return <p>میز یافت نشد.</p>;
@@ -47,12 +45,20 @@ const customerUrl = table?.code
 
         <Card className="print-qr-card">
           <CardContent className="p-8 text-center">
-            <div className="mb-3 text-xl font-bold">
-              {table.name || `میز ${table.code}`}
-            </div>
+            <div className="mb-3 text-xl font-bold">{table.name || `میز ${table.code}`}</div>
 
             <div className="mx-auto mb-4 flex h-[350px] w-[350px] items-center justify-center rounded-xl border bg-white p-4 shadow-sm">
-              {customerUrl ? <QRCodeSVG value={customerUrl} size={560} bgColor="#ffffff" fgColor="#111827" includeMargin /> : <Skeleton className="h-full w-full" />}
+              {customerUrl ? (
+                <QRCodeSVG
+                  value={customerUrl}
+                  size={560}
+                  bgColor="#ffffff"
+                  fgColor="#111827"
+                  includeMargin
+                />
+              ) : (
+                <Skeleton className="h-full w-full" />
+              )}
             </div>
 
             <p className="mb-1 text-sm text-muted-foreground">کد میز: {table.code}</p>
