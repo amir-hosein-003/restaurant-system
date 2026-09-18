@@ -8,6 +8,7 @@ import { Order } from '../orders/order.entity';
 import { OrderItem } from '../orders/order-item.entity';
 import { Payment } from '../payments/payment.entity';
 import { RestaurantSettings } from '../settings/restaurant-settings.entity';
+import { Table } from '../tables/table.entity';
 import { UserRole } from '@restaurant/types';
 import { hashPassword } from '../auth/password.util';
 
@@ -16,7 +17,7 @@ config({ path: 'C:/Users/dell/Projects/restaurant-system/.env' });
 const dataSource = new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
-  entities: [User, Category, MenuItem, Order, OrderItem, Payment, RestaurantSettings],
+  entities: [User, Category, MenuItem, Order, OrderItem, Payment, RestaurantSettings, Table],
   synchronize: true,
 });
 

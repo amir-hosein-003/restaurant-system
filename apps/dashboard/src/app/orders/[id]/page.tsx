@@ -75,6 +75,7 @@ export default function OrderDetailPage() {
           {order.customerName && <p><span className="text-muted-foreground">نام:</span> {order.customerName}</p>}
           {order.customerPhone && <p><span className="text-muted-foreground">تماس:</span> {order.customerPhone}</p>}
           {order.customerNote && <p><span className="text-muted-foreground">توضیحات:</span> {order.customerNote}</p>}
+          {order.table ? <p><span className="text-muted-foreground">میز:</span> {order.table.name || `میز ${order.table.code}`} ({order.table.code})</p> : <p><span className="text-muted-foreground">میز:</span> —</p>}
 
           <div className="border-t pt-4">
             <h3 className="mb-2 font-semibold">اقلام سفارش</h3>

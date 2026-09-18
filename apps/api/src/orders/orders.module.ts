@@ -7,12 +7,15 @@ import { OrdersService } from './orders.service';
 import { OrdersController } from './orders.controller';
 import { MenuModule } from '../menu/menu.module';
 import { SettingsModule } from '../settings/settings.module';
+import { Table } from '../tables/table.entity';
+import { TablesModule } from '../tables/tables.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Order, OrderItem, Payment]),
+    TypeOrmModule.forFeature([Order, OrderItem, Payment, Table]),
     MenuModule,
     SettingsModule,
+    TablesModule,
   ],
   controllers: [OrdersController],
   providers: [OrdersService],

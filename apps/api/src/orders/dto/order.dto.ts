@@ -5,6 +5,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  Matches,
   Min,
   ValidateNested,
   ArrayMinSize,
@@ -30,6 +31,11 @@ export class CreateOrderDto {
 
   @IsEnum(PaymentMethod)
   paymentMethod: PaymentMethod;
+
+  @IsOptional()
+  @IsString()
+  @Matches(/^\d{5}$/)
+  tableCode?: string;
 
   @IsOptional()
   @IsString()
