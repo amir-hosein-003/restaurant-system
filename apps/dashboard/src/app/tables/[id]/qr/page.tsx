@@ -15,7 +15,7 @@ export default function TableQrPage() {
     queryFn: () => authFetch<RestaurantTable>(`/tables/${id}`),
   });
 
-  const customerUrl = table?.code ? `${process.env.WEB_URL}/?desk=${table.code}` : '';
+  const customerUrl = table?.code ? `${process.env.NEXT_PUBLIC_WEB_URL}/?desk=${table.code}` : '';
 
   if (isLoading) return <Skeleton className="h-80 w-full" />;
   if (!table) return <p>میز یافت نشد.</p>;
