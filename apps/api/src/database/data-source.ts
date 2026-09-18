@@ -1,0 +1,29 @@
+import 'reflect-metadata';
+
+import { DataSource } from 'typeorm';
+
+import { User } from '../users/user.entity';
+import { Category } from '../categories/category.entity';
+import { MenuItem } from '../menu/menu-item.entity';
+import { Order } from '../orders/order.entity';
+import { OrderItem } from '../orders/order-item.entity';
+import { Payment } from '../payments/payment.entity';
+import { RestaurantSettings } from '../settings/restaurant-settings.entity';
+import { Table } from '../tables/table.entity';
+
+export default new DataSource({
+  type: 'postgres',
+  url: process.env.DATABASE_URL,
+  entities: [
+    User,
+    Category,
+    MenuItem,
+    Order,
+    OrderItem,
+    Payment,
+    RestaurantSettings,
+    Table,
+  ],
+  migrations: ['src/database/migrations/*.ts'],
+  synchronize: false,
+});

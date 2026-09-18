@@ -1,17 +1,46 @@
-version: '3.8'
-
 services:
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: restaurant_db
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - '5432:5432'
+      - '5433:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+
+      API_PORT: 4000
+      API_URL: http://localhost:4000
+
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER}
+      PAYMENT_MERCHANT_ID: ${PAYMENT_MERCHANT_ID}
+      PAYMENT_CALLBACK_URL: ${PAYMENT_CALLBACK_URL}
+      PAYMENT_SANDBOX: ${PAYMENT_SANDBOX}
+
+      UPLOAD_DIR: ${UPLOAD_DIR}
+
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD}
+
+    ports:
+      - '4000:4000'
+    depends_on:
+      - postgres
 
 volumes:
   postgres_data:
