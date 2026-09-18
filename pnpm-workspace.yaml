@@ -1,6 +1,10 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - apps/*
+  - packages/*
+
 allowBuilds:
   '@nestjs/core': false
   bcrypt: false
+
+ignoredBuiltDependencies:
+  - '@nestjs/core'

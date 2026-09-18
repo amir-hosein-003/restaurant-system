@@ -1,6 +1,5 @@
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
-import { config } from 'dotenv';
 import { User } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
 import { MenuItem } from '../menu/menu-item.entity';
@@ -12,13 +11,11 @@ import { Table } from '../tables/table.entity';
 import { UserRole } from '@restaurant/types';
 import { hashPassword } from '../auth/password.util';
 
-config({ path: 'C:/Users/dell/Projects/restaurant-system/.env' });
-
 const dataSource = new DataSource({
   type: 'postgres',
   url: process.env.DATABASE_URL,
   entities: [User, Category, MenuItem, Order, OrderItem, Payment, RestaurantSettings, Table],
-  synchronize: true,
+  synchronize: false,
 });
 
 async function seed() {
