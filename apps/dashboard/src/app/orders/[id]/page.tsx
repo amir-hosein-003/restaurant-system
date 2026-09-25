@@ -59,12 +59,14 @@ export default function OrderDetailPage() {
   const nextStatuses = ORDER_STATUS_TRANSITIONS[order.status] || [];
 
   return (
-    <div className="max-w-2xl">
-      <Button variant="ghost" className="mb-4" onClick={() => router.back()}>
-        ← بازگشت
-      </Button>
+    <div >
+      <div className="flex flex-row items-center justify-end">
+        <Button  className="mb-4" onClick={() => router.back()}>
+           بازگشت ←
+        </Button>
+      </div>
 
-      <Card>
+      <Card className="max-w-2xl">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle>سفارش #{order.orderNumber}</CardTitle>

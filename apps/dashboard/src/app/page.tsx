@@ -20,7 +20,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div>
+    <div className="min-h-screen">
       <h1 className="mb-6 text-2xl font-bold">داشبورد</h1>
 
       {error && (

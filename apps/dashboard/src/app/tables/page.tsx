@@ -41,8 +41,7 @@ export default function TablesPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">میزها</h1>
+      <div className="mb-6 flex items-center justify-end">
         <Button onClick={() => { setShowForm(true); setEditingId(null); reset(); }}>
           <Plus className="h-4 w-4" /> افزودن میز
         </Button>

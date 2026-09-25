@@ -39,8 +39,7 @@ export default function CategoriesPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-bold">دسته‌بندی‌ها</h1>
+      <div className="mb-6 flex items-center justify-end">
         <Button onClick={() => { setShowForm(true); setEditing(null); reset(); }}>
           <Plus className="h-4 w-4" /> افزودن
         </Button>

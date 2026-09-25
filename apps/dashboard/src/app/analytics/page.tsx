@@ -40,8 +40,6 @@ export default function AnalyticsPage() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">تحلیل و درآمد</h1>
-
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
