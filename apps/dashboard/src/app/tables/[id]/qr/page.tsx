@@ -15,7 +15,7 @@ export default function TableQrPage() {
     queryFn: () => authFetch<RestaurantTable>(`/tables/${id}`),
   });
 
-  const customerUrl = table?.code ? `${process.env.NEXT_PUBLIC_WEB_URL}/?desk=${table.code}` : '';
+  const customerUrl = table?.code ? `${process.env.NEXT_PUBLIC_WEB_URL ?? "http://localhost:3000"}/?desk=${table.code}` : '';
 
   if (isLoading) return <Skeleton className="h-80 w-full" />;
   if (!table) return <p>میز یافت نشد.</p>;
@@ -41,7 +41,7 @@ export default function TableQrPage() {
       `}</style>
 
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold">QR کد میز</h1>
+        {/* <h1 className="text-2xl font-bold">QR کد میز</h1> */}
 
         <Card className="print-qr-card">
           <CardContent className="p-8 text-center">

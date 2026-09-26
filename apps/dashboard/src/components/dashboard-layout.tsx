@@ -16,6 +16,7 @@ import {
 import { useState } from 'react';
 import { cn, Button } from '@restaurant/ui';
 import { clearToken } from '@/lib/api-client';
+import ThemeToggle from './ThemeToggle';
 
 const navItems = [
   { href: '/', label: 'داشبورد', icon: LayoutDashboard },
@@ -52,6 +53,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
           <button className="lg:hidden" onClick={() => setSidebarOpen(false)}>
             <X className="h-5 w-5" />
           </button>
+          <ThemeToggle />
         </div>
         <nav className="space-y-1 p-4">
           {navItems.map(({ href, label, icon: Icon }) => (

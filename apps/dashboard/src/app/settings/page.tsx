@@ -35,8 +35,6 @@ export default function SettingsPage() {
 
   return (
     <div className="max-w-2xl">
-      <h1 className="mb-6 text-2xl font-bold">تنظیمات</h1>
-
       <form
         onSubmit={handleSubmit((data) => updateMutation.mutate(data))}
         className="space-y-6"

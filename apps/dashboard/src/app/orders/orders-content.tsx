@@ -5,6 +5,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 import Link from 'next/link';
 import { authFetch } from '@/lib/api-client';
+// import {
+//   Select,
+//   SelectContent,
+//   SelectGroup,
+//   SelectItem,
+//   SelectTrigger,
+//   SelectValue,
+// } from "@/components/ui/select";
 import {
   Badge,
   Button,
@@ -47,9 +55,7 @@ export default function OrdersContent() {
 
   return (
     <div>
-      <h1 className="mb-6 text-2xl font-bold">سفارش‌ها</h1>
-
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-6 flex flex-wrap gap-3">
         <form
           className="flex gap-2"
           onSubmit={(e) => {
@@ -62,10 +68,27 @@ export default function OrdersContent() {
             placeholder="جستجو..."
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
-            className="w-48"
+            className="w-64"
           />
           <Button type="submit" variant="secondary">جستجو</Button>
         </form>
+        {/* <Select value={status || ""}>
+          <SelectTrigger className="w-full max-w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              <SelectItem value="">
+                  همه وضعیت‌ها
+              </SelectItem>
+              {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => (
+                <SelectItem key={key} value={key}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select> */}
         <select
           className="rounded-lg border bg-background px-3 py-2 text-sm"
           value={status || ''}
@@ -74,7 +97,10 @@ export default function OrdersContent() {
             setPage('1');
           }}
         >
-          <option value="">همه وضعیت‌ها</option>
+          <option value="">
+            همه وضعیت‌ها
+
+          </option>
           {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => (
             <option key={key} value={key}>{label}</option>
           ))}

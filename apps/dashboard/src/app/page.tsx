@@ -20,8 +20,7 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div>
-      <h1 className="mb-6 text-2xl font-bold">داشبورد</h1>
+    <div className="min-h-screen">
 
       {error && (
         <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
