@@ -60,7 +60,7 @@ const OrdersChart = () => {
               />
               <ChartTooltip
                 cursor={false}
-                content={<ChartTooltipContent />}
+                content={<ChartTooltipContent hideLabel />}
                 formatter={formatter}
               />
               <defs>
