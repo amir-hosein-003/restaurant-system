@@ -21,7 +21,7 @@ const DashboardHeader = () => {
   const pathArray = pathname.split("/");
 
   return (
-    <header className="sticky top-6 flex h-12 shrink-0 items-center justify-between gap-2 rounded-lg border bg-card px-4 my-6 mx-4">
+    <header className="sticky top-6 flex h-12 shrink-0 items-center justify-between gap-2 rounded-lg border bg-sidebar px-4 my-6 mx-4 z-50">
       <div className="flex flex-row items-center gap-2">
         <SidebarTrigger className="cursor-pointer" />
         <Separator
