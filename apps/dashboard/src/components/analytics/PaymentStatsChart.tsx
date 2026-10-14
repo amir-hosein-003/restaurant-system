@@ -116,7 +116,7 @@ const PaymentStatsChart = () => {
                   <div
                     className="w-3 h-3 rounded-[3px]"
                     style={{
-                      backgroundColor: s.method === 'ONLINE' ? 'var(--chart-1)' : 'var(--chart-2)',
+                      backgroundColor: s.method === 'ONLINE' ? 'var(--chart-2)' : 'var(--chart-1)',
                     }}
                   />
                   <span className="font-medium">{PAYMENT_METHOD_LABELS[s.method]}:</span>{' '}
