@@ -123,7 +123,7 @@ const OrdersBarChartPage = () => {
                   />
                 }
               />
-              <Bar dataKey="revenue" fill="var(--color-desktop)" />
+              <Bar dataKey="revenue" fill="var(--chart-1)"/>
             </BarChart>
           </ChartContainer>
         )}
