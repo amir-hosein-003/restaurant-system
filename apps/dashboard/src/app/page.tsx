@@ -13,7 +13,7 @@ import {
 } from '@restaurant/ui';
 import type { AnalyticsOverview } from '@restaurant/types';
 import { DollarSign, ShoppingBag, Clock, TrendingUp } from 'lucide-react';
-import BarChartPage from '@/components/analytics/BarChart';
+import OrdersBarChartPage from '@/components/analytics/OrdersBarChart';
 
 export default function DashboardPage() {
   const { data, isLoading, error } = useQuery({
@@ -68,42 +68,54 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-8 gap-4 mt-6">
         <div className="col-span-6 min-h-36">
-          <BarChartPage />
+          <OrdersBarChartPage />
         </div>
-        {data && (
-          <div className="col-span-2 grid grid-rows-3 gap-4">
-            <Card className="bg-sidebar">
-              <CardHeader className="pb-6">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  درآمد ۷ روز اخیر
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-6">
-                <p className="text-xl font-bold">{formatPrice(data.weekRevenue)}</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-sidebar">
-              <CardHeader className="pb-6">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  درآمد این ماه
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-6">
-                <p className="text-xl font-bold">{formatPrice(data.monthRevenue)}</p>
-              </CardContent>
-            </Card>
-            <Card className="bg-sidebar">
-              <CardHeader className="pb-6">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  سفارش‌های تکمیل شده
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="px-6">
-                <p className="text-xl font-bold">{formatNumber(data.completedOrders)}</p>
-              </CardContent>
-            </Card>
-          </div>
-        )}
+        {/* {( */}
+        <div className="col-span-2 grid grid-rows-3 gap-4">
+          <Card className="bg-sidebar">
+            <CardHeader className="pb-6">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                درآمد ۷ روز اخیر
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-6">
+              {isLoading ? (
+                <Skeleton className="h-8 w-24" />
+              ) : (
+                <p className="text-xl font-bold">{formatPrice(data!.weekRevenue)}</p>
+              )}
+            </CardContent>
+          </Card>
+          <Card className="bg-sidebar">
+            <CardHeader className="pb-6">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                درآمد این ماه
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-6">
+              {isLoading ? (
+                <Skeleton className="h-8 w-24" />
+              ) : (
+                <p className="text-xl font-bold">{formatPrice(data!.monthRevenue)}</p>
+              )}
+            </CardContent>
+          </Card>
+          <Card className="bg-sidebar">
+            <CardHeader className="pb-6">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                سفارش‌های تکمیل شده
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="px-6">
+              {isLoading ? (
+                <Skeleton className="h-8 w-24" />
+              ) : (
+                <p className="text-xl font-bold">{formatNumber(data!.completedOrders)}</p>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+        {/* )} */}
       </div>
     </section>
   );
