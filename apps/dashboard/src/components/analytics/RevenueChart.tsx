@@ -2,7 +2,7 @@
 
 import React, { ComponentProps } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { format } from 'date-fns-jalali';
+// import { format } from 'date-fns-jalali';
 import { authFetch } from '@/lib/api-client';
 import { Card, CardContent, CardHeader, CardTitle, Skeleton, formatPrice } from '@restaurant/ui';
 import type { RevenueDataPoint } from '@restaurant/types';
@@ -55,11 +55,28 @@ const RevenueChart = () => {
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                tickFormatter={(value) => format(value, 'yyyy/MM/dd')}
+                // tickFormatter={(value) => format(value, 'yyyy/MM/dd')}
+                tickFormatter={(value) => {
+                  const date = new Date(value);
+                  return date.toLocaleDateString('fa-IR', {
+                    month: 'short',
+                    day: 'numeric',
+                  });
+                }}
               />
               <ChartTooltip
                 cursor={false}
-                content={<ChartTooltipContent hideLabel />}
+                content={
+                  <ChartTooltipContent
+                    labelFormatter={(value) => {
+                      return new Date(value).toLocaleDateString('fa-IR', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      });
+                    }}
+                  />
+                }
                 formatter={formatter}
               />
               <defs>
