@@ -25,7 +25,6 @@ const PaymentStatsChart = () => {
   });
 
   const paymentStats = data ?? [];
-  console.log(paymentStats);
   const chartData = [
     {
       name: 'payments',
@@ -43,11 +42,9 @@ const PaymentStatsChart = () => {
     },
   ];
 
-  console.log({ chartData, percentageData });
-
   return (
     <Card className="bg-sidebar">
-      <CardHeader>
+      <CardHeader className="px-14">
         <CardTitle>توزیع روش پرداخت</CardTitle>
       </CardHeader>
       <CardContent>

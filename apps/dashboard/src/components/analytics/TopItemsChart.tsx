@@ -33,7 +33,7 @@ const TopItemsChart = () => {
 
   return (
     <Card className="bg-sidebar">
-      <CardHeader>
+      <CardHeader className="px-14">
         <CardTitle>پرفروش‌ترین آیتم‌ها</CardTitle>
       </CardHeader>
       <CardContent>
@@ -62,7 +62,11 @@ const TopItemsChart = () => {
                 tickFormatter={(value) => value.slice(0, 3)}
                 hide
               />
-              <XAxis dataKey="totalQuantity" type="number" />
+              <XAxis
+                dataKey="totalQuantity"
+                type="number"
+                tickFormatter={(value) => formatNumber(value)}
+              />
               <ChartTooltip
                 cursor={false}
                 content={<ChartTooltipContent indicator="line" />}

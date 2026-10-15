@@ -2,12 +2,21 @@
 
 import React, { ComponentProps } from 'react';
 import { useQuery } from '@tanstack/react-query';
-// import { format } from 'date-fns-jalali';
 import { authFetch } from '@/lib/api-client';
 import { Card, CardContent, CardHeader, CardTitle, Skeleton, formatPrice } from '@restaurant/ui';
 import type { RevenueDataPoint } from '@restaurant/types';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { monthItems } from '@/lib/month-list';
 
 type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;
 
@@ -31,8 +40,23 @@ const RevenueChart = () => {
 
   return (
     <Card className="bg-sidebar">
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between px-14">
         <CardTitle>درآمد ماهانه</CardTitle>
+        <Select items={monthItems}>
+          <SelectTrigger className="w-full max-w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="center">
+            <SelectGroup>
+              <SelectLabel>لیست ماه ها</SelectLabel>
+              {monthItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </CardHeader>
       <CardContent>
         {revenueLoading ? (
@@ -55,7 +79,6 @@ const RevenueChart = () => {
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                // tickFormatter={(value) => format(value, 'yyyy/MM/dd')}
                 tickFormatter={(value) => {
                   const date = new Date(value);
                   return date.toLocaleDateString('fa-IR', {

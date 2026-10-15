@@ -7,6 +7,16 @@ import { Card, CardContent, CardHeader, CardTitle, Skeleton, formatNumber } from
 import type { RevenueDataPoint } from '@restaurant/types';
 import { Area, AreaChart, CartesianGrid, XAxis } from 'recharts';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { monthItems } from '@/lib/month-list';
 
 type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;
 
@@ -31,8 +41,23 @@ const OrdersChart = () => {
 
   return (
     <Card className="bg-sidebar">
-      <CardHeader>
+      <CardHeader className="flex flex-row items-center justify-between px-14">
         <CardTitle>سفارشات ماهانه</CardTitle>
+        <Select items={monthItems}>
+          <SelectTrigger className="w-full max-w-48">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="center">
+            <SelectGroup>
+              <SelectLabel>لیست ماه ها</SelectLabel>
+              {monthItems.map((item) => (
+                <SelectItem key={item.value} value={item.value}>
+                  {item.label}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </CardHeader>
       <CardContent>
         {revenueLoading ? (
