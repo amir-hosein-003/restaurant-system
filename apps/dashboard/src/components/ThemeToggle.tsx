@@ -1,50 +1,3 @@
-// 'use client';
-
-// import { useState, useEffect } from 'react';
-// import { Sun, Moon } from 'lucide-react';
-
-// const ThemeToggle = () => {
-//   const [darkMode, setDarkMode] = useState(false);
-//   useEffect(() => {
-//     // Check user's preferred theme
-//     if (
-//       localStorage.theme === 'dark' ||
-//       (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-//     ) {
-//       setDarkMode(true);
-//     } else {
-//       setDarkMode(false);
-//     }
-//   }, []);
-
-//   useEffect(() => {
-//     // Apply dark mode class to HTML element
-//     if (darkMode) {
-//       document.documentElement.classList.add('dark');
-//       localStorage.theme = 'dark';
-//     } else {
-//       document.documentElement.classList.remove('dark');
-//       localStorage.theme = 'light';
-//     }
-//   }, [darkMode]);
-
-//   return (
-//     <button
-//       onClick={() => setDarkMode(!darkMode)}
-//       className="w-8 h-8 rounded-full bg-accent text-primary-foreground flex items-center justify-center"
-//     >
-//       {darkMode ? (
-//         <Sun className="size-5 dark:text-primary" />
-//       ) : (
-//         <Moon className="size-5 text-primary" />
-//       )}
-//     </button>
-//   );
-// };
-
-// export default ThemeToggle;
-
-
 'use client';
 
 import { useEffect } from 'react';
@@ -56,8 +9,7 @@ export default function ThemeToggle() {
 
     const isDark =
       savedTheme === 'dark' ||
-      (savedTheme === null &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches);
+      (savedTheme === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
     document.documentElement.classList.toggle('dark', isDark);
   }, []);

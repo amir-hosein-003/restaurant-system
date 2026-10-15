@@ -3,7 +3,7 @@
 import React, { ComponentProps } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, XAxis } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle, Skeleton, formatNumber } from '@restaurant/ui';
+import { Card, CardContent, CardHeader, CardTitle, Skeleton, formatPrice } from '@restaurant/ui';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { authFetch } from '@/lib/api-client';
 import { RevenueDataPoint } from '@restaurant/types';
@@ -16,24 +16,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { monthItems } from '@/lib/month-list';
 
 type TooltipFormatter = NonNullable<ComponentProps<typeof ChartTooltipContent>['formatter']>;
-
-const items = [
-  { label: 'یک ماه انتخاب کنید', value: null },
-  { label: 'فروردین', value: 'فروردین' },
-  { label: 'اردیبهشت', value: 'اردیبهشت' },
-  { label: 'خرداد', value: 'خرداد' },
-  { label: 'تیر', value: 'تیر' },
-  { label: 'مرداد', value: 'مرداد' },
-  { label: 'شهریور', value: 'شهریور' },
-  { label: 'مهر', value: 'مهر' },
-  { label: 'آبان', value: 'آبان' },
-  { label: 'آذر', value: 'آذر' },
-  { label: 'دی', value: 'دی' },
-  { label: 'بهمن', value: 'بهمن' },
-  { label: 'اسفند', value: 'اسفند' },
-];
 
 const OrdersBarChartPage = () => {
   const { data: revenueData, isLoading: revenueLoading } = useQuery({
@@ -49,10 +34,7 @@ const OrdersBarChartPage = () => {
     return (
       <div className="min-w-72 flex flex-row items-center gap-2">
         <div className="w-1 h-6 rounded-md" style={{ backgroundColor: item.color }} />
-        <p>
-          {name === 'orders' ? 'سفارش' : 'درآمد'} - {formatNumber(value)}{' '}
-          {name === 'orders' && 'عدد'}
-        </p>
+        <p>درآمد - {formatPrice(value)}</p>
       </div>
     );
   };
@@ -61,14 +43,14 @@ const OrdersBarChartPage = () => {
     <Card className="bg-sidebar">
       <CardHeader className="flex flex-row items-center justify-between px-14">
         <CardTitle>درآمد ماهانه</CardTitle>
-        <Select items={items}>
+        <Select items={monthItems}>
           <SelectTrigger className="w-full max-w-48">
             <SelectValue />
           </SelectTrigger>
           <SelectContent align="center">
             <SelectGroup>
               <SelectLabel>لیست ماه ها</SelectLabel>
-              {items.map((item) => (
+              {monthItems.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
@@ -123,7 +105,7 @@ const OrdersBarChartPage = () => {
                   />
                 }
               />
-              <Bar dataKey="revenue" fill="var(--chart-1)"/>
+              <Bar dataKey="revenue" fill="var(--chart-1)" />
             </BarChart>
           </ChartContainer>
         )}
