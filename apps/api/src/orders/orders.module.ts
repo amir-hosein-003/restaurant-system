@@ -9,6 +9,7 @@ import { MenuModule } from '../menu/menu.module';
 import { SettingsModule } from '../settings/settings.module';
 import { Table } from '../tables/table.entity';
 import { TablesModule } from '../tables/tables.module';
+import { OrdersGateway } from './orders.gateway';
 
 @Module({
   imports: [
@@ -18,7 +19,7 @@ import { TablesModule } from '../tables/tables.module';
     TablesModule,
   ],
   controllers: [OrdersController],
-  providers: [OrdersService],
+  providers: [OrdersService, OrdersGateway],
   exports: [OrdersService],
 })
 export class OrdersModule {}

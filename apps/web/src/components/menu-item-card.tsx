@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { Minus, Plus } from 'lucide-react';
-import { Button, formatPrice } from '@restaurant/ui';
+import { Button, formatNumber, formatPrice } from '@restaurant/ui';
 import type { MenuItem } from '@restaurant/types';
 import { useCartStore } from '@/store/cart-store';
 import { getImageUrl as getImg } from '@/lib/api-client';
@@ -56,7 +56,7 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
           >
             <Minus className="h-4 w-4" />
           </Button>
-          <span className="w-8 text-center font-medium">{quantity}</span>
+          <span className="w-8 text-center font-medium">{formatNumber(quantity)}</span>
           <Button
             variant="ghost"
             size="icon"

@@ -35,3 +35,30 @@
     line-height: 1.7;
   }
 }
+
+
+.custom-scrollbar {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--primary)) hsl(var(--background));
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #252b33;
+  border-radius: 8px;
+}
+
+/* .custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #f97316;
+  border-radius: 8px;
+} */
+
+.custom-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}

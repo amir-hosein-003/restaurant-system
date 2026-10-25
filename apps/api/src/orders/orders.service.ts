@@ -197,6 +197,15 @@ export class OrdersService {
     return this.formatOrder(order);
   }
 
+  async findOneByOrderNumber(orderNumber: string) {
+    const order = await this.ordersRepo.findOne({
+      where: { orderNumber: Number(orderNumber) },
+      relations: ['items', 'payment', 'table'],
+    });
+    if (!order) throw new NotFoundException('سفارش یافت نشد');
+    return this.formatOrder(order);
+  }
+
   async updateStatus(id: string, dto: UpdateOrderStatusDto) {
     const order = await this.ordersRepo.findOne({
       where: { id },

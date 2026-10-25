@@ -4,13 +4,18 @@ import { useQuery } from '@tanstack/react-query';
 import { Suspense, useState } from 'react';
 import { apiFetch } from '@/lib/api-client';
 import { MenuItemCard } from '@/components/menu-item-card';
-import { Skeleton } from '@restaurant/ui';
+import { Button, formatNumber, Skeleton } from '@restaurant/ui';
 import type { Category, MenuItem, PaginatedResponse } from '@restaurant/types';
 import { cn } from '@restaurant/ui';
 import { TableCodeHandler } from '@/components/table-code-handler';
+import { useCartStore } from '@/store/cart-store';
+import CartBox from '@/components/CartBox';
+import { SocketConnection } from '@/components/socket-connection';
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const totalItems = useCartStore((s) => s.totalItems());
 
   const { data: categories, isLoading: categoriesLoading } = useQuery({
     queryKey: ['categories'],
@@ -32,6 +37,7 @@ export default function HomePage() {
 
   return (
     <>
+      <SocketConnection />
       <Suspense fallback={null}>
         <TableCodeHandler />
       </Suspense>
@@ -85,10 +91,24 @@ export default function HomePage() {
             آیتمی در این دسته‌بندی یافت نشد.
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 mb-4">
             {menu?.data.map((item) => (
               <MenuItemCard key={item.id} item={item} />
             ))}
+          </div>
+        )}
+
+        {totalItems !== 0 && (
+          <div className="w-full sticky bottom-6 right-4 overflow-hidden">
+            {isOpen && <CartBox setIsOpen={setIsOpen} />}
+            <Button
+              onClick={() => setIsOpen(true)}
+              className="w-full md:w-36 bg-foreground"
+              size={'lg'}
+            >
+              سفارش من
+              <span>({formatNumber(totalItems)})</span>
+            </Button>
           </div>
         )}
       </div>
