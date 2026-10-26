@@ -7,6 +7,7 @@ import {
   Param,
   Query,
   UseGuards,
+  ParseIntPipe,
 } from '@nestjs/common';
 import { UserRole } from '@restaurant/types';
 import { OrdersService } from './orders.service';
@@ -35,6 +36,11 @@ export class OrdersController {
   @Roles(UserRole.ADMIN, UserRole.STAFF)
   findOne(@Param('id') id: string) {
     return this.ordersService.findOne(id);
+  }
+
+  @Get('order-number/:orderNumber')
+  findOneByOrderNumber(@Param('orderNumber', ParseIntPipe) orderNumber: number) {
+    return this.ordersService.findOneByOrderNumber(orderNumber);
   }
 
   @Patch(':id/status')

@@ -1,7 +1,8 @@
 'use client';
 
+import { socket } from '@/lib/socket';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 export function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(
@@ -12,6 +13,22 @@ export function Providers({ children }: { children: React.ReactNode }) {
         },
       }),
   );
+  
+  useEffect(() => {
+    if (!socket.connected) {
+      socket.connect();
+    }
+
+    const handleConnect = () => {
+      console.log('socket connected');
+    };
+    socket.on('connect', handleConnect);
+
+    return () => {
+      socket.off('connect', handleConnect);
+      socket.disconnect();
+    };
+  }, []);
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

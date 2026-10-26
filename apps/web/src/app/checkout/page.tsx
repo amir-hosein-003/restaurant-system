@@ -13,6 +13,7 @@ import { useCartStore } from '@/store/cart-store';
 import { useTableStore } from '@/store/table-store';
 import { apiFetch } from '@/lib/api-client';
 import type { Order, RestaurantSettings } from '@restaurant/types';
+import { useOrderStore } from '@/store/order-store';
 
 const checkoutSchema = z.object({
   customerName: z.string().optional(),
@@ -29,6 +30,8 @@ export default function CheckoutPage() {
   const tableCode = useTableStore((state) => state.tableCode);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const { setOrderNumber } = useOrderStore();
+  const url = tableCode === null ? '/' : `/?desk=${tableCode}`;
 
   const { data: settings } = useQuery({
     queryKey: ['settings'],
@@ -46,7 +49,9 @@ export default function CheckoutPage() {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
         <p className="mb-4 text-muted-foreground">سبد خرید خالی است.</p>
-        <Button asChild><Link href="/">بازگشت به منو</Link></Button>
+        <Button asChild>
+          <Link href={url}>بازگشت به منو</Link>
+        </Button>
       </div>
     );
   }
@@ -83,8 +88,10 @@ export default function CheckoutPage() {
           body: JSON.stringify({ orderId: order.id }),
         });
         window.location.href = payment.paymentUrl;
+        setOrderNumber(order.orderNumber);
       } else {
-        router.push(`/order-success?number=${order.orderNumber}`);
+        router.push(`/order-success`);
+        setOrderNumber(order.orderNumber);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'خطا در ثبت سفارش');
@@ -101,7 +108,9 @@ export default function CheckoutPage() {
         <CardContent className="space-y-3 p-4">
           {items.map(({ menuItem, quantity }) => (
             <div key={menuItem.id} className="flex justify-between text-sm">
-              <span>{menuItem.name} × {quantity}</span>
+              <span>
+                {menuItem.name} × {quantity}
+              </span>
               <span>{formatPrice(menuItem.price * quantity)}</span>
             </div>
           ))}
@@ -130,13 +139,23 @@ export default function CheckoutPage() {
           <Label>روش پرداخت</Label>
           {settings?.onlinePaymentEnabled && (
             <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-              <input type="radio" value={PaymentMethod.ONLINE} {...register('paymentMethod')} className="accent-primary" />
+              <input
+                type="radio"
+                value={PaymentMethod.ONLINE}
+                {...register('paymentMethod')}
+                className="accent-primary"
+              />
               <span>پرداخت آنلاین</span>
             </label>
           )}
           {settings?.posPaymentEnabled && (
             <label className="flex cursor-pointer items-center gap-3 rounded-lg border p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-              <input type="radio" value={PaymentMethod.POS} {...register('paymentMethod')} className="accent-primary" />
+              <input
+                type="radio"
+                value={PaymentMethod.POS}
+                {...register('paymentMethod')}
+                className="accent-primary"
+              />
               <span>پرداخت با دستگاه کارت‌خوان</span>
             </label>
           )}
@@ -145,7 +164,11 @@ export default function CheckoutPage() {
         {error && <p className="text-sm text-destructive">{error}</p>}
 
         <Button type="submit" className="w-full" disabled={loading}>
-          {loading ? 'در حال ثبت...' : paymentMethod === PaymentMethod.ONLINE ? 'پرداخت و ثبت سفارش' : 'ثبت سفارش'}
+          {loading
+            ? 'در حال ثبت...'
+            : paymentMethod === PaymentMethod.ONLINE
+              ? 'پرداخت و ثبت سفارش'
+              : 'ثبت سفارش'}
         </Button>
       </form>
     </div>
