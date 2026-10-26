@@ -11,6 +11,7 @@ import Image from 'next/image';
 import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Button, formatPrice, Card, CardContent } from '@restaurant/ui';
 import { getImageUrl } from '@/lib/api-client';
+import { useTableStore } from '@/store/table-store';
 
 interface CartBoxProps {
   setIsOpen: Dispatch<SetStateAction<boolean>>;
@@ -19,6 +20,8 @@ interface CartBoxProps {
 const CartBox = ({ setIsOpen }: CartBoxProps) => {
   const orderCardRef = useRef<HTMLDivElement>(null);
   const { items, updateQuantity, removeItem, subtotal, totalItems } = useCartStore();
+  const tableCode = useTableStore((s) => s.tableCode);
+  const url = tableCode === null ? '/' : `/?desk=${tableCode}`;
 
   const { contextSafe } = useGSAP();
 
@@ -59,7 +62,7 @@ const CartBox = ({ setIsOpen }: CartBoxProps) => {
   return (
     <div
       ref={orderCardRef}
-      className="min-h-96 bg-card border rounded-lg shadow-sm transition-shadow hover:shadow-md mb-4"
+      className="min-h-96 sticky bottom-24 bg-card border rounded-lg shadow-sm transition-shadow hover:shadow-md mb-4"
     >
       <div className="flex flex-row items-center justify-between border-b p-2">
         <p className="font-semibold px-4">سفارش من</p>
@@ -137,7 +140,7 @@ const CartBox = ({ setIsOpen }: CartBoxProps) => {
         </div>
         <div className="flex gap-3">
           <Button variant="outline" className="flex-1" asChild>
-            <Link href="/">ادامه خرید</Link>
+            <Link href={url}>ادامه خرید</Link>
           </Button>
           <Button className="flex-1" asChild>
             <Link href="/checkout">تسویه حساب</Link>

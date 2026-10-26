@@ -6,16 +6,20 @@ import { Minus, Plus, Trash2 } from 'lucide-react';
 import { Button, formatPrice, Card, CardContent } from '@restaurant/ui';
 import { useCartStore } from '@/store/cart-store';
 import { getImageUrl } from '@/lib/api-client';
+import { useTableStore } from '@/store/table-store';
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, subtotal, totalItems } = useCartStore();
+  const tableCode = useTableStore((s) => s.tableCode);
+
+  const url = tableCode === null ? '/' : `/?desk=${tableCode}`;
 
   if (items.length === 0) {
     return (
       <div className="container mx-auto px-4 py-16 text-center">
         <p className="mb-4 text-lg text-muted-foreground">سبد خرید شما خالی است.</p>
         <Button asChild>
-          <Link href="/">مشاهده منو</Link>
+          <Link href={url}>مشاهده منو</Link>
         </Button>
       </div>
     );
@@ -47,11 +51,21 @@ export default function CartPage() {
                   <p className="text-sm text-primary">{formatPrice(menuItem.price)}</p>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 rounded-lg border">
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => updateQuantity(menuItem.id, quantity - 1)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => updateQuantity(menuItem.id, quantity - 1)}
+                      >
                         <Minus className="h-3 w-3" />
                       </Button>
                       <span className="w-6 text-center text-sm">{quantity}</span>
-                      <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => updateQuantity(menuItem.id, quantity + 1)}>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8"
+                        onClick={() => updateQuantity(menuItem.id, quantity + 1)}
+                      >
                         <Plus className="h-3 w-3" />
                       </Button>
                     </div>
@@ -71,7 +85,7 @@ export default function CartPage() {
         </div>
         <div className="flex gap-3">
           <Button variant="outline" className="flex-1" asChild>
-            <Link href="/">ادامه خرید</Link>
+            <Link href={url}>ادامه خرید</Link>
           </Button>
           <Button className="flex-1" asChild>
             <Link href="/checkout">تسویه حساب</Link>

@@ -10,16 +10,29 @@ import { cn } from '@restaurant/ui';
 import { TableCodeHandler } from '@/components/table-code-handler';
 import { useCartStore } from '@/store/cart-store';
 import CartBox from '@/components/CartBox';
-import { SocketConnection } from '@/components/socket-connection';
+import OrderStatus from '@/components/order-status';
+import { useOrderStore } from '@/store/order-store';
+import { OrderStatusUpdatedPayload } from '@/components/OrderStatusTracker';
 
 export default function HomePage() {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [isCartBoxOpen, setIsCartBoxOpen] = useState<boolean>(false);
+  const [isOrderStatusOpen, setIsOrderStatusOpen] = useState<boolean>(false);
   const totalItems = useCartStore((s) => s.totalItems());
+  const orderNumber = useOrderStore((s) => s.orderNumber);
 
   const { data: categories, isLoading: categoriesLoading } = useQuery({
     queryKey: ['categories'],
     queryFn: () => apiFetch<Category[]>('/categories'),
+  });
+
+  const isValidOrderNumber =
+    typeof orderNumber === 'number' && Number.isInteger(orderNumber) && orderNumber > 0;
+
+  const { data: orderData } = useQuery({
+    queryKey: ['order-number', orderNumber],
+    queryFn: () => apiFetch<OrderStatusUpdatedPayload>(`/orders/order-number/${orderNumber}`),
+    enabled: isValidOrderNumber,
   });
 
   const {
@@ -37,7 +50,6 @@ export default function HomePage() {
 
   return (
     <>
-      <SocketConnection />
       <Suspense fallback={null}>
         <TableCodeHandler />
       </Suspense>
@@ -83,7 +95,7 @@ export default function HomePage() {
         {menuLoading ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-80 rounded-xl" />
+              <Skeleton key={i} className="h-44 rounded-xl" />
             ))}
           </div>
         ) : menu?.data.length === 0 ? (
@@ -98,19 +110,40 @@ export default function HomePage() {
           </div>
         )}
 
-        {totalItems !== 0 && (
-          <div className="w-full sticky bottom-6 right-4 overflow-hidden">
-            {isOpen && <CartBox setIsOpen={setIsOpen} />}
-            <Button
-              onClick={() => setIsOpen(true)}
-              className="w-full md:w-36 bg-foreground"
-              size={'lg'}
-            >
-              سفارش من
-              <span>({formatNumber(totalItems)})</span>
-            </Button>
-          </div>
+        {isCartBoxOpen && totalItems && <CartBox setIsOpen={setIsCartBoxOpen} />}
+        {isOrderStatusOpen && orderNumber && (
+          <OrderStatus setIsOpen={setIsOrderStatusOpen} orderData={orderData} />
         )}
+
+        <div className="w-full md:w-fit sticky bottom-6 right-4 overflow-hidden">
+          <div className="flex flex-row items-center gap-4">
+            {totalItems !== 0 && (
+              <Button
+                onClick={() => {
+                  setIsOrderStatusOpen(false);
+                  setIsCartBoxOpen(true);
+                }}
+                className="w-full md:w-36 bg-foreground hover:bg-foreground"
+                size={'lg'}
+              >
+                سفارش من
+                <span>({formatNumber(totalItems)})</span>
+              </Button>
+            )}
+            {orderNumber && (
+              <Button
+                onClick={() => {
+                  setIsCartBoxOpen(false);
+                  setIsOrderStatusOpen(true);
+                }}
+                className="w-full md:w-36 bg-foreground hover:bg-foreground"
+                size={'lg'}
+              >
+                وضعیت سفارش
+              </Button>
+            )}
+          </div>
+        </div>
       </div>
     </>
   );
