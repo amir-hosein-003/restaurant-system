@@ -59,10 +59,10 @@ export default function OrderDetailPage() {
   const nextStatuses = ORDER_STATUS_TRANSITIONS[order.status] || [];
 
   return (
-    <div >
+    <div>
       <div className="flex flex-row items-center justify-end">
-        <Button  className="mb-4" onClick={() => router.back()}>
-           بازگشت ←
+        <Button className="mb-4" onClick={() => router.back()}>
+          بازگشت ←
         </Button>
       </div>
 
@@ -74,16 +74,39 @@ export default function OrderDetailPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4">
-          {order.customerName && <p><span className="text-muted-foreground">نام:</span> {order.customerName}</p>}
-          {order.customerPhone && <p><span className="text-muted-foreground">تماس:</span> {order.customerPhone}</p>}
-          {order.customerNote && <p><span className="text-muted-foreground">توضیحات:</span> {order.customerNote}</p>}
-          {order.table ? <p><span className="text-muted-foreground">میز:</span> {order.table.name || `میز ${order.table.code}`} ({order.table.code})</p> : <p><span className="text-muted-foreground">میز:</span> —</p>}
+          {order.customerName && (
+            <p>
+              <span className="text-muted-foreground">نام:</span> {order.customerName}
+            </p>
+          )}
+          {order.customerPhone && (
+            <p>
+              <span className="text-muted-foreground">تماس:</span> {order.customerPhone}
+            </p>
+          )}
+          {order.customerNote && (
+            <p>
+              <span className="text-muted-foreground">توضیحات:</span> {order.customerNote}
+            </p>
+          )}
+          {order.table ? (
+            <p>
+              <span className="text-muted-foreground">میز:</span>{' '}
+              {order.table.name || `میز ${order.table.code}`} ({order.table.code})
+            </p>
+          ) : (
+            <p>
+              <span className="text-muted-foreground">میز:</span> —
+            </p>
+          )}
 
           <div className="border-t pt-4">
             <h3 className="mb-2 font-semibold">اقلام سفارش</h3>
             {order.items.map((item) => (
               <div key={item.id} className="flex justify-between py-2 text-sm">
-                <span>{item.name} × {item.quantity}</span>
+                <span>
+                  {item.name} × {item.quantity}
+                </span>
                 <span>{formatPrice(item.totalPrice)}</span>
               </div>
             ))}
