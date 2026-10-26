@@ -1,4 +1,14 @@
-import { Controller, Get, Post, Patch, Body, Param, Query, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { UserRole } from '@restaurant/types';
 import { OrdersService } from './orders.service';
 import { CreateOrderDto, UpdateOrderStatusDto, OrdersQueryDto } from './dto/order.dto';
@@ -28,11 +38,9 @@ export class OrdersController {
     return this.ordersService.findOne(id);
   }
 
-  @Get('order-number/:id')
-  // @UseGuards(JwtAuthGuard, RolesGuard)
-  // @Roles(UserRole.ADMIN, UserRole.STAFF)
-  findOneByOrderNumber(@Param('id') id: string) {
-    return this.ordersService.findOneByOrderNumber(id);
+  @Get('order-number/:orderNumber')
+  findOneByOrderNumber(@Param('orderNumber', ParseIntPipe) orderNumber: number) {
+    return this.ordersService.findOneByOrderNumber(orderNumber);
   }
 
   @Patch(':id/status')

@@ -14,6 +14,7 @@ import { MenuService } from '../menu/menu.service';
 import { SettingsService } from '../settings/settings.service';
 import { Table } from '../tables/table.entity';
 import { CreateOrderDto, UpdateOrderStatusDto, OrdersQueryDto } from './dto/order.dto';
+import { OrdersGateway } from './orders.gateway';
 
 @Injectable()
 export class OrdersService {
@@ -25,6 +26,7 @@ export class OrdersService {
     private menuService: MenuService,
     private settingsService: SettingsService,
     private dataSource: DataSource,
+    private readonly ordersGateway: OrdersGateway,
   ) {}
 
   async create(dto: CreateOrderDto) {
@@ -197,13 +199,18 @@ export class OrdersService {
     return this.formatOrder(order);
   }
 
-  async findOneByOrderNumber(orderNumber: string) {
+  async findOneByOrderNumber(orderNumber: number) {
     const order = await this.ordersRepo.findOne({
       where: { orderNumber: Number(orderNumber) },
       relations: ['items', 'payment', 'table'],
     });
     if (!order) throw new NotFoundException('سفارش یافت نشد');
-    return this.formatOrder(order);
+
+    return {
+      orderNumber: order.orderNumber,
+      status: order.status,
+      orderItems: order.items,
+    };
   }
 
   async updateStatus(id: string, dto: UpdateOrderStatusDto) {
@@ -236,7 +243,14 @@ export class OrdersService {
       }
     }
 
-    await this.ordersRepo.save(order);
+    const updatedOrder = await this.ordersRepo.save(order);
+
+    this.ordersGateway.emitOrderStatusUpdated({
+      orderNumber: updatedOrder.orderNumber,
+      status: updatedOrder.status,
+      orderItems: order.items,
+    });
+
     return this.findOne(id);
   }
 
@@ -258,7 +272,13 @@ export class OrdersService {
 
     if (order.status === OrderStatus.PENDING) {
       order.status = OrderStatus.CONFIRMED;
-      await this.ordersRepo.save(order);
+      const updatedOrder = await this.ordersRepo.save(order);
+
+      this.ordersGateway.emitOrderStatusUpdated({
+        orderNumber: updatedOrder.orderNumber,
+        status: updatedOrder.status,
+        orderItems: order.items,
+      });
     }
 
     return this.findOne(orderId);
