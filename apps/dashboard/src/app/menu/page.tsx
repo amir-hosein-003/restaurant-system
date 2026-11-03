@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
-import { authFetch } from '@/lib/api-client';
+import { authFetch, getImageUrl } from '@/lib/api-client';
 import {
   Button,
   Input,
@@ -16,12 +16,41 @@ import {
   formatPrice,
 } from '@restaurant/ui';
 import type { Category, MenuItem, PaginatedResponse } from '@restaurant/types';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, ImagePlus, X, Loader2 } from 'lucide-react';
+import Image from 'next/image';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+interface MenuItemFormValues {
+  name: string;
+  price: number;
+  categoryId: string;
+  isAvailable: string | boolean;
+  ingredients?: string;
+  description?: string;
+  image?: FileList;
+}
+
+// محدودیت‌های سمت سرور (uploads.controller.ts): حداکثر ۵ مگابایت و فرمت‌های jpeg/png/webp/gif
+const IMAGE_CONSTRAINTS = {
+  maxSize: 5 * 1024 * 1024,
+  accept: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+};
 
 export default function MenuManagementPage() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<MenuItem | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: menu, isLoading } = useQuery({
     queryKey: ['menu-admin'],
@@ -33,7 +62,37 @@ export default function MenuManagementPage() {
     queryFn: () => authFetch<Category[]>('/categories?all=true'),
   });
 
-  const { register, handleSubmit, reset, setValue } = useForm();
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    clearErrors,
+    watch,
+    formState: { errors },
+  } = useForm<MenuItemFormValues>();
+
+  const imageFile = watch('image') as FileList | undefined;
+  const selectedImage = imageFile?.[0];
+
+  useEffect(() => {
+    if (!selectedImage) return;
+    const objectUrl = URL.createObjectURL(selectedImage);
+    setImagePreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedImage]);
+
+  const uploadMutation = useMutation({
+    mutationFn: (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      return authFetch<{ url: string }>('/uploads', {
+        method: 'POST',
+        body: formData,
+        headers: {},
+      });
+    },
+  });
 
   const saveMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) =>
@@ -42,9 +101,7 @@ export default function MenuManagementPage() {
         : authFetch('/menu', { method: 'POST', body: JSON.stringify(data) }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['menu-admin'] });
-      setShowForm(false);
-      setEditing(null);
-      reset();
+      closeForm();
     },
   });
 
@@ -53,9 +110,45 @@ export default function MenuManagementPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['menu-admin'] }),
   });
 
+  const isSaving = saveMutation.isPending || uploadMutation.isPending;
+
+  const onSubmit = async (data: MenuItemFormValues) => {
+    setSubmitError('');
+    let imagePath: string | null | undefined = editing?.image;
+    if (selectedImage) {
+      try {
+        const res = await uploadMutation.mutateAsync(selectedImage);
+        imagePath = res.url;
+      } catch {
+        return; // خطا توسط state مربوط به uploadMutation نمایش داده می‌شود
+      }
+    } else if (!imagePreview) {
+      imagePath = null; // تصویر توسط کاربر حذف شده است
+    }
+
+    saveMutation.mutate(
+      {
+        name: data.name,
+        price: Number(data.price),
+        categoryId: data.categoryId,
+        ingredients: data.ingredients || undefined,
+        description: data.description || undefined,
+        isAvailable: data.isAvailable === true || data.isAvailable === 'true',
+        image: imagePath,
+      },
+      {
+        onError: (err) => setSubmitError(err instanceof Error ? err.message : 'خطا در ذخیره آیتم'),
+      },
+    );
+  };
+
   const openEdit = (item: MenuItem) => {
     setEditing(item);
     setShowForm(true);
+    setSubmitError('');
+    uploadMutation.reset();
+    saveMutation.reset();
+    setImagePreview(getImageUrl(item.image));
     setValue('name', item.name);
     setValue('ingredients', item.ingredients);
     setValue('price', item.price);
@@ -67,52 +160,156 @@ export default function MenuManagementPage() {
   const openCreate = () => {
     setEditing(null);
     setShowForm(true);
+    setSubmitError('');
+    uploadMutation.reset();
+    saveMutation.reset();
+    setImagePreview(null);
     reset({ isAvailable: true, price: 0 });
   };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditing(null);
+    setImagePreview(null);
+    setSubmitError('');
+    uploadMutation.reset();
+    saveMutation.reset();
+    reset();
+  };
+
+  const removeImage = () => {
+    setValue('image', undefined as unknown as FileList);
+    clearErrors('image');
+    setImagePreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  };
+
+  const imageError =
+    (errors.image?.message as string | undefined) ??
+    (uploadMutation.isError
+      ? uploadMutation.error instanceof Error
+        ? uploadMutation.error.message
+        : 'خطا در آپلود تصویر'
+      : undefined);
 
   return (
     <div>
       <div className="mb-6 flex items-center justify-end">
-        <Button onClick={openCreate}><Plus className="h-4 w-4" /> افزودن آیتم</Button>
+        <Button onClick={openCreate}>
+          <Plus className="h-4 w-4" /> افزودن آیتم
+        </Button>
       </div>
 
       {showForm && (
         <Card className="mb-6">
           <CardContent className="p-4">
-            <form
-              onSubmit={handleSubmit((data) =>
-                saveMutation.mutate({
-                  ...data,
-                  price: Number(data.price),
-                  isAvailable: data.isAvailable === true || data.isAvailable === 'true',
-                }),
-              )}
-              className="grid gap-4 sm:grid-cols-2"
-            >
-              <div>
-                <Label>نام</Label>
-                <Input {...register('name', { required: true })} className="mt-1" />
+            <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
+              <div className="flex flex-row gap-4 sm:col-span-2">
+                <div className="">
+                  <Label>تصویر</Label>
+                  <input
+                    type="file"
+                    accept={IMAGE_CONSTRAINTS.accept.join(',')}
+                    className="hidden"
+                    {...register('image', {
+                      validate: (files: FileList | undefined) => {
+                        const file = files?.[0];
+                        if (!file) return true;
+                        if (!IMAGE_CONSTRAINTS.accept.includes(file.type))
+                          return 'فرمت تصویر باید jpeg، png، webp یا gif باشد';
+                        if (file.size > IMAGE_CONSTRAINTS.maxSize)
+                          return 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد';
+                        return true;
+                      },
+                    })}
+                    ref={(el) => {
+                      register('image').ref(el);
+                      fileInputRef.current = el;
+                    }}
+                  />
+                  {imagePreview ? (
+                    <div className="relative mt-2 h-48 w-48 overflow-hidden rounded-lg border">
+                      <Image
+                        src={imagePreview}
+                        alt="پیش‌نمایش تصویر"
+                        className="object-cover"
+                        fill
+                      />
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        size="icon"
+                        className="absolute left-1 top-1 h-7 w-7"
+                        onClick={removeImage}
+                        aria-label="حذف تصویر"
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="mt-2 flex h-48 w-48 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                    >
+                      <ImagePlus className="h-8 w-8" />
+                      <span className="text-xs">انتخاب تصویر</span>
+                    </button>
+                  )}
+                  {imagePreview && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="mt-2"
+                      onClick={() => fileInputRef.current?.click()}
+                    >
+                      تغییر تصویر
+                    </Button>
+                  )}
+                  {imageError && <p className="mt-1 text-sm text-destructive">{imageError}</p>}
+                </div>
+                <div className="w-full grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <Label>نام</Label>
+                    <Input {...register('name', { required: true })} className="mt-1" />
+                  </div>
+                  <div>
+                    <Label>قیمت (تومان)</Label>
+                    <Input
+                      type="number"
+                      {...register('price', { required: true })}
+                      className="mt-1"
+                      dir="ltr"
+                    />
+                  </div>
+                  <div>
+                    <Label>دسته‌بندی</Label>
+                    <select
+                      {...register('categoryId', { required: true })}
+                      className="mt-1 w-full rounded-lg border px-3 py-2"
+                    >
+                      <option value="">انتخاب...</option>
+                      {categories?.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label>موجود</Label>
+                    <select
+                      {...register('isAvailable')}
+                      className="mt-1 w-full rounded-lg border px-3 py-2"
+                    >
+                      <option value="true">بله</option>
+                      <option value="false">خیر</option>
+                    </select>
+                  </div>
+                </div>
               </div>
-              <div>
-                <Label>قیمت (تومان)</Label>
-                <Input type="number" {...register('price', { required: true })} className="mt-1" dir="ltr" />
-              </div>
-              <div>
-                <Label>دسته‌بندی</Label>
-                <select {...register('categoryId', { required: true })} className="mt-1 w-full rounded-lg border px-3 py-2">
-                  <option value="">انتخاب...</option>
-                  {categories?.map((c) => (
-                    <option key={c.id} value={c.id}>{c.name}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <Label>موجود</Label>
-                <select {...register('isAvailable')} className="mt-1 w-full rounded-lg border px-3 py-2">
-                  <option value="true">بله</option>
-                  <option value="false">خیر</option>
-                </select>
-              </div>
+
               <div className="sm:col-span-2">
                 <Label>مواد تشکیل‌دهنده</Label>
                 <Input {...register('ingredients')} className="mt-1" />
@@ -121,11 +318,24 @@ export default function MenuManagementPage() {
                 <Label>توضیحات</Label>
                 <Textarea {...register('description')} className="mt-1" />
               </div>
+              {(submitError || saveMutation.isError) && (
+                <p className="text-sm text-destructive sm:col-span-2">
+                  {submitError ||
+                    (saveMutation.error instanceof Error
+                      ? saveMutation.error.message
+                      : 'خطا در ذخیره آیتم')}
+                </p>
+              )}
               <div className="flex gap-2 sm:col-span-2">
-                <Button type="submit" disabled={saveMutation.isPending}>
-                  {editing ? 'ذخیره تغییرات' : 'افزودن'}
+                <Button type="submit" disabled={isSaving}>
+                  {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {uploadMutation.isPending
+                    ? 'در حال آپلود تصویر...'
+                    : editing
+                      ? 'ذخیره تغییرات'
+                      : 'افزودن'}
                 </Button>
-                <Button type="button" variant="outline" onClick={() => { setShowForm(false); setEditing(null); }}>
+                <Button type="button" variant="outline" onClick={closeForm} disabled={isSaving}>
                   انصراف
                 </Button>
               </div>
@@ -148,7 +358,11 @@ export default function MenuManagementPage() {
           <tbody>
             {isLoading
               ? Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}><td colSpan={5} className="p-3"><Skeleton className="h-6" /></td></tr>
+                  <tr key={i}>
+                    <td colSpan={5} className="p-3">
+                      <Skeleton className="h-6" />
+                    </td>
+                  </tr>
                 ))
               : menu?.data.map((item) => (
                   <tr key={item.id} className="border-b">
@@ -165,7 +379,11 @@ export default function MenuManagementPage() {
                         <Button variant="ghost" size="icon" onClick={() => openEdit(item)}>
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => deleteMutation.mutate(item.id)}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => deleteMutation.mutate(item.id)}
+                        >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>

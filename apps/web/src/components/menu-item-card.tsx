@@ -20,14 +20,14 @@ export function MenuItemCard({ item }: MenuItemCardProps) {
   return (
     <article className="overflow-hidden rounded-xl border bg-card shadow-sm transition-shadow hover:shadow-md p-4">
       <div className="flex flex-row">
-        <div className="w-[120px] h-[120px] aspect-square bg-muted rounded-lg">
+        <div className="w-[120px] h-[120px] relative shrink-0 overflow-hidden bg-muted rounded-lg">
           {imageUrl ? (
             <Image
               src={imageUrl}
               alt={item.name}
               fill
               className="object-cover"
-              sizes="(max-width:768px) 100vw, 33vw"
+              // sizes="(max-width:768px) 100vw, 33vw"
             />
           ) : (
             <div className="flex h-full items-center justify-center text-muted-foreground">
