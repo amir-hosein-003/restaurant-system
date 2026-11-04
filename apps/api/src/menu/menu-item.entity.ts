@@ -29,6 +29,9 @@ export class MenuItem {
   @Column({ nullable: true })
   image: string;
 
+  @Column({ nullable: true })
+  imagePublicId: string;
+
   @Column()
   categoryId: string;
 

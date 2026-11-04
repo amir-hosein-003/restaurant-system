@@ -47,6 +47,7 @@ export interface MenuItem {
   ingredients?: string;
   price: number;
   image?: string;
+  imagePublicId?: string;
   categoryId: string;
   category?: Category;
   isAvailable: boolean;

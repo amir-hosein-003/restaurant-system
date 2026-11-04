@@ -1,13 +1,17 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { MenuItem } from './menu-item.entity';
 import { CreateMenuItemDto, UpdateMenuItemDto, MenuQueryDto } from './dto/menu.dto';
+import { UploadsService } from '../uploads/uploads.service';
 
 @Injectable()
 export class MenuService {
+  private readonly logger = new Logger(MenuService.name);
+
   constructor(
     @InjectRepository(MenuItem) private menuRepo: Repository<MenuItem>,
+    private uploadsService: UploadsService,
   ) {}
 
   async findAll(query: MenuQueryDto, adminView = false) {
@@ -72,14 +76,40 @@ export class MenuService {
   async update(id: string, dto: UpdateMenuItemDto) {
     const item = await this.menuRepo.findOne({ where: { id } });
     if (!item) throw new NotFoundException('آیتم منو یافت نشد');
-    Object.assign(item, dto);
+
+    const oldPublicId = item.imagePublicId;
+    const oldImage = item.image;
+
+    const { image, imagePublicId, ...rest } = dto;
+    Object.assign(item, rest);
+    if (image !== undefined) item.image = image;
+    if (imagePublicId !== undefined) item.imagePublicId = imagePublicId;
+
     const saved = await this.menuRepo.save(item);
+
+    if (oldPublicId && (!saved.image || saved.image !== oldImage)) {
+      await this.uploadsService.deleteFile(oldPublicId).catch((error) => {
+        this.logger.error(
+          `Failed to delete old Cloudinary image "${oldPublicId}": ${error.message}`,
+        );
+      });
+    }
+
     return this.formatItem(saved);
   }
 
   async remove(id: string) {
     const item = await this.menuRepo.findOne({ where: { id } });
     if (!item) throw new NotFoundException('آیتم منو یافت نشد');
+
+    if (item.imagePublicId) {
+      await this.uploadsService.deleteFile(item.imagePublicId).catch((error) => {
+        this.logger.error(
+          `Failed to delete Cloudinary image "${item.imagePublicId}" on menu item removal: ${error.message}`,
+        );
+      });
+    }
+
     await this.menuRepo.remove(item);
     return { success: true };
   }

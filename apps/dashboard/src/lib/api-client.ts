@@ -12,7 +12,8 @@ export async function apiFetch<T>(
 ): Promise<T> {
   const { token, ...fetchOptions } = options || {};
   const headers: HeadersInit = {
-    'Content-Type': 'application/json',
+    // برای FormData هدر Content-Type ست نمی‌شود تا مرورگر boundary را بسازد
+    ...(fetchOptions.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
     ...(fetchOptions.headers || {}),
   };
   if (token) {

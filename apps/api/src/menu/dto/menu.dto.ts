@@ -28,6 +28,10 @@ export class CreateMenuItemDto {
   @IsString()
   image?: string;
 
+  @IsOptional()
+  @IsString()
+  imagePublicId?: string;
+
   @IsUUID()
   categoryId: string;
 
@@ -66,6 +70,10 @@ export class UpdateMenuItemDto {
   @IsOptional()
   @IsString()
   image?: string;
+
+  @IsOptional()
+  @IsString()
+  imagePublicId?: string;
 
   @IsOptional()
   @IsUUID()

@@ -2,16 +2,23 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import Link from 'next/link';
 import { authFetch } from '@/lib/api-client';
 import { Badge, Button, Card, CardContent, Input, Label, Skeleton } from '@restaurant/ui';
 import type { RestaurantTable } from '@restaurant/types';
 import { Plus, Pencil, Trash2, QrCode, Eye } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function TablesPage() {
   const queryClient = useQueryClient();
-  const { register, handleSubmit, reset, setValue } = useForm();
+  const { register, handleSubmit, reset, setValue, control } = useForm();
 
   const { data: tables, isLoading } = useQuery({
     queryKey: ['tables'],
@@ -42,7 +49,13 @@ export default function TablesPage() {
   return (
     <div>
       <div className="mb-6 flex items-center justify-end">
-        <Button onClick={() => { setShowForm(true); setEditingId(null); reset(); }}>
+        <Button
+          onClick={() => {
+            setShowForm(true);
+            setEditingId(null);
+            reset();
+          }}
+        >
           <Plus className="h-4 w-4" /> افزودن میز
         </Button>
       </div>
@@ -59,7 +72,7 @@ export default function TablesPage() {
                   allowOrders: data.allowOrders === true || data.allowOrders === 'true',
                 }),
               )}
-              className="grid gap-4 sm:grid-cols-3"
+              className="grid gap-4 sm:grid-cols-2"
             >
               <div>
                 <Label>نام میز</Label>
@@ -71,21 +84,63 @@ export default function TablesPage() {
               </div>
               <div>
                 <Label>وضعیت فعال</Label>
-                <select {...register('isActive')} className="mt-1 w-full rounded-lg border px-3 py-2" defaultValue="true">
-                  <option value="true">فعال</option>
-                  <option value="false">غیرفعال</option>
-                </select>
+
+                <Controller
+                  name="isActive"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      value={String(field.value ?? true) === 'true' ? 'فعال' : 'غیرفعال'}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="mt-1 bg-background min-h-12 w-full">
+                        <SelectValue placeholder="انتخاب وضعیت" />
+                      </SelectTrigger>
+
+                      <SelectContent className={'w-full h-auto border-none p-2'}>
+                        <SelectItem value="true">فعال</SelectItem>
+                        <SelectItem value="false">غیرفعال</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </div>
-              <div className="sm:col-span-2">
+              <div>
                 <Label>ثبت سفارش</Label>
-                <select {...register('allowOrders')} className="mt-1 w-full rounded-lg border px-3 py-2" defaultValue="true">
-                  <option value="true">مجاز</option>
-                  <option value="false">غیرفعال</option>
-                </select>
+
+                <Controller
+                  name="allowOrders"
+                  control={control}
+                  render={({ field }) => (
+                    <Select
+                      value={String(field.value ?? true) === 'true' ? 'مجاز' : 'غیرمجاز'}
+                      onValueChange={field.onChange}
+                    >
+                      <SelectTrigger className="mt-1 bg-background min-h-12 w-full">
+                        <SelectValue placeholder="انتخاب وضعیت" />
+                      </SelectTrigger>
+
+                      <SelectContent className={'w-full h-auto border-none p-2'}>
+                        <SelectItem value="true">مجاز</SelectItem>
+                        <SelectItem value="false">غیرمجاز</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </div>
-              <div className="flex items-end gap-2 sm:col-span-3">
+              <div className="flex items-end gap-2 sm:col-span-2">
                 <Button type="submit">{editingId ? 'ذخیره' : 'افزودن'}</Button>
-                <Button type="button" variant="outline" onClick={() => { setShowForm(false); setEditingId(null); reset(); }}>انصراف</Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setShowForm(false);
+                    setEditingId(null);
+                    reset();
+                  }}
+                >
+                  انصراف
+                </Button>
               </div>
             </form>
           </CardContent>
@@ -110,7 +165,9 @@ export default function TablesPage() {
 
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="outline">{table.isActive ? 'فعال' : 'غیرفعال'}</Badge>
-                    <Badge variant="outline">{table.allowOrders ? 'درخواست‌پذیر' : 'غیرفعال برای سفارش'}</Badge>
+                    <Badge variant="outline">
+                      {table.allowOrders ? 'درخواست‌پذیر' : 'غیرفعال برای سفارش'}
+                    </Badge>
                   </div>
 
                   {table.activeOrder ? (
@@ -120,12 +177,14 @@ export default function TablesPage() {
                       <p>جمع: {table.activeOrder.totalAmount}</p>
                     </div>
                   ) : (
-                    <p className="text-sm text-muted-foreground">سفارش فعلی وجود ندارد.</p>
+                    <p className="text-sm text-muted-foreground">سفارش فعالی وجود ندارد.</p>
                   )}
 
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" size="sm" asChild>
-                      <Link href={`/tables/${table.id}`}><Eye className="h-4 w-4" /> جزئیات</Link>
+                      <Link href={`/tables/${table.id}`}>
+                        <Eye className="h-4 w-4" /> جزئیات
+                      </Link>
                     </Button>
                     <Button
                       variant="outline"
@@ -141,11 +200,17 @@ export default function TablesPage() {
                     >
                       <Pencil className="h-4 w-4" /> ویرایش
                     </Button>
-                    <Button variant="ghost" size="sm" onClick={() => deleteMutation.mutate(table.id)}>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => deleteMutation.mutate(table.id)}
+                    >
                       <Trash2 className="h-4 w-4 text-destructive" /> حذف
                     </Button>
                     <Button variant="ghost" size="sm" asChild>
-                      <Link href={`/tables/${table.id}/qr`}><QrCode className="h-4 w-4" /> QR</Link>
+                      <Link href={`/tables/${table.id}/qr`}>
+                        <QrCode className="h-4 w-4" /> QR
+                      </Link>
                     </Button>
                   </div>
                 </CardContent>

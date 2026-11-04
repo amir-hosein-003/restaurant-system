@@ -3,9 +3,10 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { MenuItem } from './menu-item.entity';
 import { MenuService } from './menu.service';
 import { MenuController } from './menu.controller';
+import { UploadsModule } from '@/uploads/uploads.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([MenuItem])],
+  imports: [TypeOrmModule.forFeature([MenuItem]), UploadsModule],
   controllers: [MenuController],
   providers: [MenuService],
   exports: [MenuService],
