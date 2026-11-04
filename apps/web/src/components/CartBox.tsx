@@ -62,7 +62,7 @@ const CartBox = ({ setIsOpen }: CartBoxProps) => {
   return (
     <div
       ref={orderCardRef}
-      className="min-h-96 sticky bottom-24 bg-card border rounded-lg shadow-sm transition-shadow hover:shadow-md mb-4"
+      className="min-h-96 max-w-xs sticky bottom-24 bg-card border rounded-lg shadow-sm transition-shadow hover:shadow-md mb-4"
     >
       <div className="flex flex-row items-center justify-between border-b p-2">
         <p className="font-semibold px-4">سفارش من</p>
