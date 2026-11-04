@@ -87,7 +87,7 @@ importers:
         specifier: ^0.14.1
         version: 0.14.4
       cloudinary:
-        specifier: ^2.5.1
+        specifier: ^2.11.0
         version: 2.11.0
       dotenv:
         specifier: ^16.4.7
