@@ -10,6 +10,7 @@ import { OrderItem } from '../orders/order-item.entity';
 import { Payment } from '../payments/payment.entity';
 import { RestaurantSettings } from '../settings/restaurant-settings.entity';
 import { Table } from '../tables/table.entity';
+import { PendingPasswordChange } from '../password-change/pending-password-change.entity';
 
 export default new DataSource({
   type: 'postgres',
@@ -23,6 +24,7 @@ export default new DataSource({
     Payment,
     RestaurantSettings,
     Table,
+    PendingPasswordChange,
   ],
   migrations: ['src/database/migrations/*.ts'],
   synchronize: false,

@@ -139,6 +139,31 @@ export interface PaginatedResponse<T> {
   };
 }
 
+/**
+ * اطلاعات کاربر بدون داده‌های حساس (بدون passwordHash).
+ * تنها شکل مجاز بازگرداندن کاربر از API است.
+ */
+export interface StaffUser {
+  id: string;
+  email: string;
+  name: string;
+  phone: string | null;
+  role: UserRole;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * حداقل طول رمز عبور، مطابق با LoginDto و سیاست فعلی پروژه.
+ * در بک‌اند و داشبورد از همین مقدار استفاده می‌شود تا اعتبارسنجی یکسان بماند.
+ */
+export const PASSWORD_MIN_LENGTH = 6;
+
+export const PASSWORD_MIN_LENGTH_MESSAGE = `رمز عبور باید حداقل ${PASSWORD_MIN_LENGTH} کاراکتر باشد`;
+
+export const OTP_LENGTH = 5;
+
 export interface AnalyticsOverview {
   todayRevenue: number;
   todayOrders: number;

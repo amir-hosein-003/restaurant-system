@@ -11,6 +11,7 @@ import {
   Settings,
   LogOut,
   GalleryVerticalEnd,
+  Users,
 } from 'lucide-react';
 
 import {
@@ -30,6 +31,7 @@ const menuItems = [
   { href: '/tables', label: 'میزها', icon: UtensilsCrossed },
   { href: '/menu', label: 'منو', icon: UtensilsCrossed },
   { href: '/categories', label: 'دسته‌بندی‌ها', icon: FolderOpen },
+  { href: '/staff', label: 'کارمندان', icon: Users },
   { href: '/analytics', label: 'تحلیل و درآمد', icon: BarChart3 },
   { href: '/settings', label: 'تنظیمات', icon: Settings },
 ];
