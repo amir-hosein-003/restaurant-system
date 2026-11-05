@@ -89,31 +89,36 @@ const AppSidebar = ({ ...props }) => {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="">
-        {/* Current User Display */}
-        <div className="flex items-center gap-2">
-          {userError ? (
-            <span className="text-sm text-muted-foreground">کاربر</span>
-          ) : userLoading ? (
-            <div className="h-8 w-8 rounded-full bg-muted" />
-          ) : user ? (
-            <>
-              <Avatar className="h-8 w-8">
-                <AvatarImage src="" alt={user.name} />
-                <AvatarFallback className="bg-primary text-primary-foreground">
-                  {user.name.charAt(0).toUpperCase()}
-                </AvatarFallback>
-              </Avatar>
-              <div className="hidden md:flex flex-col leading-none">
-                <span className="text-sm font-medium">{user.name}</span>
-                <span className="text-xs text-muted-foreground">{user.email}</span>
+      <SidebarFooter>
+        <SidebarMenu className="space-y-2">
+          <SidebarMenuItem>
+            <SidebarMenuButton className="select-none px-0 group-data-[state=expanded]:p-2 group-data-[state=expanded]:py-6">
+              {/* Current User Display */}
+              <div className="flex items-center gap-2">
+                {userError ? (
+                  <span className="text-sm text-muted-foreground">کاربر</span>
+                ) : userLoading ? (
+                  <div className="h-8 w-8 rounded-full bg-muted" />
+                ) : user ? (
+                  <>
+                    <Avatar className="h-8 w-8">
+                      <AvatarImage src="" alt={user.name} />
+                      <AvatarFallback className="bg-primary text-primary-foreground">
+                        {user.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col leading-none">
+                      <span className="text-sm font-medium">{user.name}</span>
+                      <span className="text-xs text-muted-foreground">{user.email}</span>
+                    </div>
+                  </>
+                ) : (
+                  <span className="text-sm text-muted-foreground">کاربر</span>
+                )}
               </div>
-            </>
-          ) : (
-            <span className="text-sm text-muted-foreground">کاربر</span>
-          )}
-        </div>
-        <SidebarMenu>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+
           <SidebarMenuItem>
             <SidebarMenuButton size="lg" onClick={logout} className="cursor-pointer">
               <div className="text-destructive flex flex-row items-center gap-2">
