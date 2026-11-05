@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { authFetch } from '@/lib/api-client';
 import {
@@ -10,16 +11,25 @@ import {
   Skeleton,
   formatPrice,
   formatNumber,
+  Button,
 } from '@restaurant/ui';
 import type { AnalyticsOverview } from '@restaurant/types';
-import { DollarSign, ShoppingBag, Clock, TrendingUp } from 'lucide-react';
+import { DollarSign, ShoppingBag, Clock, TrendingUp, RefreshCw } from 'lucide-react';
 import OrdersBarChartPage from '@/components/analytics/OrdersBarChart';
 
 export default function DashboardPage() {
-  const { data, isLoading, error } = useQuery({
-    queryKey: ['analytics-overview'],
+  const [retryCount, setRetryCount] = useState(0);
+
+  const { data, isLoading, error, refetch } = useQuery({
+    queryKey: ['analytics-overview', retryCount],
     queryFn: () => authFetch<AnalyticsOverview>('/analytics/overview'),
+    retry: false,
   });
+
+  const handleRetry = () => {
+    setRetryCount((prev) => prev + 1);
+    refetch();
+  };
 
   const cards = [
     { title: 'درآمد امروز', value: data ? formatPrice(data.todayRevenue) : '—', icon: DollarSign },
@@ -44,7 +54,13 @@ export default function DashboardPage() {
     <section className="min-h-screen">
       {error && (
         <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
-          خطا در بارگذاری اطلاعات
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری اطلاعات</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              <RefreshCw className="mr-2 h-3 w-3" />
+              تلاش مجدد
+            </Button>
+          </div>
         </div>
       )}
 
@@ -70,7 +86,6 @@ export default function DashboardPage() {
         <div className="col-span-6 min-h-36">
           <OrdersBarChartPage />
         </div>
-        {/* {( */}
         <div className="col-span-2 grid grid-rows-3 gap-4">
           <Card className="bg-sidebar">
             <CardHeader className="pb-6">
@@ -81,6 +96,8 @@ export default function DashboardPage() {
             <CardContent className="px-6">
               {isLoading ? (
                 <Skeleton className="h-8 w-24" />
+              ) : error ? (
+                <span className="text-sm text-muted-foreground">—</span>
               ) : (
                 <p className="text-xl font-bold">{formatPrice(data!.weekRevenue)}</p>
               )}
@@ -95,6 +112,8 @@ export default function DashboardPage() {
             <CardContent className="px-6">
               {isLoading ? (
                 <Skeleton className="h-8 w-24" />
+              ) : error ? (
+                <span className="text-sm text-muted-foreground">—</span>
               ) : (
                 <p className="text-xl font-bold">{formatPrice(data!.monthRevenue)}</p>
               )}
@@ -109,13 +128,14 @@ export default function DashboardPage() {
             <CardContent className="px-6">
               {isLoading ? (
                 <Skeleton className="h-8 w-24" />
+              ) : error ? (
+                <span className="text-sm text-muted-foreground">—</span>
               ) : (
                 <p className="text-xl font-bold">{formatNumber(data!.completedOrders)}</p>
               )}
             </CardContent>
           </Card>
         </div>
-        {/* )} */}
       </div>
     </section>
   );

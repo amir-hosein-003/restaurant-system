@@ -22,9 +22,10 @@ export default function SettingsPage() {
   const queryClient = useQueryClient();
 
   // === Restaurant Settings Section ===
-  const { data: settings, isLoading: settingsLoading } = useQuery({
+  const { data: settings, isLoading: settingsLoading, error: settingsError, refetch: refetchSettings } = useQuery({
     queryKey: ['settings'],
     queryFn: () => authFetch<RestaurantSettings>('/settings'),
+    retry: false,
   });
 
   const { register: registerSettings, handleSubmit: handleSubmitSettings, reset: resetSettings } =
@@ -43,11 +44,12 @@ export default function SettingsPage() {
   });
 
   // === User Profile Section (Phone) ===
-  const { data: user, isLoading: userLoading, refetch: refetchUser } = useQuery({
+  const { data: user, isLoading: userLoading, error: userError, refetch: refetchUser } = useQuery({
     queryKey: ['user'],
     queryFn: () => authFetch<StaffUser>('/users/me'),
     // Don't refetch on mount to avoid unnecessary calls
     enabled: false,
+    retry: false,
   });
 
   const { register: registerPhone, handleSubmit: handleSubmitPhone, setValue: setPhoneValue } =
@@ -59,6 +61,11 @@ export default function SettingsPage() {
       queryClient.invalidateQueries({ queryKey: ['user'] });
     },
   });
+
+  const handleRetry = () => {
+    refetchSettings();
+    refetchUser();
+  };
 
   useEffect(() => {
     // Fetch user data when component mounts
@@ -110,10 +117,28 @@ export default function SettingsPage() {
     },
   });
 
-  if (settingsLoading || userLoading) return <Skeleton className="h-96 w-full max-w-2xl" />;
+  // Check for loading state after all effects run
+  const isLoading = settingsLoading || userLoading;
+
+  // Don't render skeleton indefinitely - show error or content instead
+  if (isLoading && !settingsError && !userError) {
+    return <Skeleton className="h-96 w-full max-w-2xl" />;
+  }
 
   return (
     <div className="max-w-2xl space-y-6">
+      {/* Error Banner */}
+      {(settingsError || userError) && (
+        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری تنظیمات</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              تلاش مجدد
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Restaurant Settings */}
       <form
         onSubmit={handleSubmitSettings((data) => updateSettingsMutation.mutate(data))}

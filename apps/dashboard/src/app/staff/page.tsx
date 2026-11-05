@@ -16,7 +16,12 @@ export default function StaffManagementPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<'all' | 'ADMIN' | 'STAFF'>('all');
 
-  const { data: staff, isLoading, refetch } = useQuery({
+  const {
+    data: staff,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['staff-admin', searchTerm, roleFilter],
     queryFn: () => {
       const params = new URLSearchParams({
@@ -26,6 +31,7 @@ export default function StaffManagementPage() {
       });
       return authFetch<PaginatedResponse<StaffUser>>(`/users/staff?${params}`);
     },
+    retry: false,
   });
 
   const deleteMutation = useMutation({
@@ -40,6 +46,10 @@ export default function StaffManagementPage() {
       });
     },
   });
+
+  const handleRetry = () => {
+    refetch();
+  };
 
   const openCreateForm = () => {
     setEditingItem(null);
@@ -64,8 +74,19 @@ export default function StaffManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl font-bold tracking-tight">مدیریت کارمندان</h2>
+      {/* Error Banner */}
+      {error && (
+        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری لیست کارمندان</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              تلاش مجدد
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
         <Button onClick={openCreateForm}>
           <Plus className="h-4 w-4" />
           افزودن کارمند
@@ -97,7 +118,7 @@ export default function StaffManagementPage() {
                 className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 pl-9 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               />
             </div>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               <Filter className="h-4 w-4" />
               <select
                 value={roleFilter}
@@ -125,61 +146,72 @@ export default function StaffManagementPage() {
               </thead>
 
               <tbody>
-                {isLoading
-                  ? Array.from({ length: 5 }).map((_, index) => (
-                      <tr key={index}>
-                        <td colSpan={6} className="p-3">
-                          <Skeleton className="h-6" />
-                        </td>
-                      </tr>
-                    ))
-                  : filteredStaff?.map((item) => (
-                      <tr key={item.id} className="border-b">
-                        <td className="p-3 font-medium">{item.name}</td>
-                        <td className="p-3">{item.email}</td>
-                        <td className="p-3">{item.phone || '—'}</td>
-                        <td className="p-3">
-                          <Badge variant={item.role === 'ADMIN' ? 'default' : 'secondary'}>
-                            {item.role === 'ADMIN' ? 'مدیر' : 'کارمند'}
-                          </Badge>
-                        </td>
-                        <td className="p-3">
-                          <Badge variant={item.isActive ? 'default' : 'secondary'}>
-                            {item.isActive ? 'فعال' : 'غیرفعال'}
-                          </Badge>
-                        </td>
-                        <td className="p-3">
-                          <div className="flex gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => openEditForm(item)}
-                              aria-label="ویرایش کارمند"
-                              disabled={item.role !== 'STAFF'}
-                              title={item.role === 'ADMIN' ? 'نمی‌توان مدیر را ویرایش کرد' : ''}
-                            >
-                              <Pencil className="h-4 w-4" />
-                            </Button>
+                {isLoading ? (
+                  Array.from({ length: 5 }).map((_, index) => (
+                    <tr key={index}>
+                      <td colSpan={6} className="p-3">
+                        <Skeleton className="h-6" />
+                      </td>
+                    </tr>
+                  ))
+                ) : error ? (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-muted-foreground">
+                      خطایی در بارگذاری کارمندان رخ داده است
+                    </td>
+                  </tr>
+                ) : filteredStaff?.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-muted-foreground">
+                      کارمندی یافت نشد
+                    </td>
+                  </tr>
+                ) : (
+                  filteredStaff?.map((item) => (
+                    <tr key={item.id} className="">
+                      <td className="p-3 font-medium">{item.name}</td>
+                      <td className="p-3">{item.email}</td>
+                      <td className="p-3">{item.phone || '—'}</td>
+                      <td className="p-3">
+                        <Badge variant={item.role === 'ADMIN' ? 'default' : 'secondary'}>
+                          {item.role === 'ADMIN' ? 'مدیر' : 'کارمند'}
+                        </Badge>
+                      </td>
+                      <td className="p-3">
+                        <Badge variant={item.isActive ? 'default' : 'secondary'}>
+                          {item.isActive ? 'فعال' : 'غیرفعال'}
+                        </Badge>
+                      </td>
+                      <td className="p-3">
+                        <div className="flex gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => openEditForm(item)}
+                            aria-label="ویرایش کارمند"
+                            disabled={item.role !== 'STAFF'}
+                            title={item.role === 'ADMIN' ? 'نمی‌توان مدیر را ویرایش کرد' : ''}
+                          >
+                            <Pencil className="h-4 w-4" />
+                          </Button>
 
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => deleteMutation.mutate(item.id)}
-                              disabled={deleteMutation.isPending || item.role === 'ADMIN'}
-                              aria-label="حذف کارمند"
-                              title={item.role === 'ADMIN' ? 'نمی‌توان مدیر را حذف کرد' : ''}
-                            >
-                              <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => deleteMutation.mutate(item.id)}
+                            disabled={deleteMutation.isPending || item.role === 'ADMIN'}
+                            aria-label="حذف کارمند"
+                            title={item.role === 'ADMIN' ? 'نمی‌توان مدیر را حذف کرد' : ''}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
-            {filteredStaff?.length === 0 && !isLoading && (
-              <div className="p-8 text-center text-muted-foreground">کارمندی یافت نشد</div>
-            )}
           </div>
         </CardContent>
       </Card>

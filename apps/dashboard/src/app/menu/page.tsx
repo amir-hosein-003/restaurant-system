@@ -14,14 +14,16 @@ export default function MenuManagementPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
-  const { data: menu, isLoading } = useQuery({
+  const { data: menu, isLoading, error: menuError, refetch: refetchMenu } = useQuery({
     queryKey: ['menu-admin'],
     queryFn: () => authFetch<PaginatedResponse<MenuItem>>('/menu/admin?limit=100'),
+    retry: false,
   });
 
-  const { data: categories = [] } = useQuery({
+  const { data: categories = [], error: categoriesError, refetch: refetchCategories } = useQuery({
     queryKey: ['categories-all'],
     queryFn: () => authFetch<Category[]>('/categories?all=true'),
+    retry: false,
   });
 
   const deleteMutation = useMutation({
@@ -36,6 +38,11 @@ export default function MenuManagementPage() {
       });
     },
   });
+
+  const handleRetry = () => {
+    refetchMenu();
+    refetchCategories();
+  };
 
   const openCreateForm = () => {
     setEditingItem(null);
@@ -54,6 +61,18 @@ export default function MenuManagementPage() {
 
   return (
     <div>
+      {/* Error Banner */}
+      {(menuError || categoriesError) && (
+        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری منو</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              تلاش مجدد
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="mb-6 flex items-center justify-end">
         <Button onClick={openCreateForm}>
           <Plus className="h-4 w-4" />
@@ -84,52 +103,66 @@ export default function MenuManagementPage() {
           </thead>
 
           <tbody>
-            {isLoading
-              ? Array.from({ length: 5 }).map((_, index) => (
-                  <tr key={index}>
-                    <td colSpan={5} className="p-3">
-                      <Skeleton className="h-6" />
-                    </td>
-                  </tr>
-                ))
-              : menu?.data.map((item) => (
-                  <tr key={item.id} className="border-b">
-                    <td className="p-3 font-medium">{item.name}</td>
+            {isLoading ? (
+              Array.from({ length: 5 }).map((_, index) => (
+                <tr key={index}>
+                  <td colSpan={5} className="p-3">
+                    <Skeleton className="h-6" />
+                  </td>
+                </tr>
+              ))
+            ) : menuError || categoriesError ? (
+              <tr>
+                <td colSpan={5} className="p-8 text-center text-muted-foreground">
+                  خطایی در بارگذاری منو رخ داده است
+                </td>
+              </tr>
+            ) : menu?.data.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="p-8 text-center text-muted-foreground">
+                  هنوز آیتمی در منو ثبت نشده است.
+                </td>
+              </tr>
+            ) : (
+              menu?.data.map((item) => (
+                <tr key={item.id} className="border-b">
+                  <td className="p-3 font-medium">{item.name}</td>
 
-                    <td className="p-3">{item.category?.name || '—'}</td>
+                  <td className="p-3">{item.category?.name || '—'}</td>
 
-                    <td className="p-3">{formatPrice(item.price)}</td>
+                  <td className="p-3">{formatPrice(item.price)}</td>
 
-                    <td className="p-3">
-                      <Badge variant={item.isAvailable ? 'default' : 'secondary'}>
-                        {item.isAvailable ? 'موجود' : 'ناموجود'}
-                      </Badge>
-                    </td>
+                  <td className="p-3">
+                    <Badge variant={item.isAvailable ? 'default' : 'secondary'}>
+                      {item.isAvailable ? 'موجود' : 'ناموجود'}
+                    </Badge>
+                  </td>
 
-                    <td className="p-3">
-                      <div className="flex gap-1">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => openEditForm(item)}
-                          aria-label="ویرایش آیتم"
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
+                  <td className="p-3">
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => openEditForm(item)}
+                        aria-label="ویرایش آیتم"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
 
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => deleteMutation.mutate(item.id)}
-                          disabled={deleteMutation.isPending}
-                          aria-label="حذف آیتم"
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => deleteMutation.mutate(item.id)}
+                        disabled={deleteMutation.isPending}
+                        aria-label="حذف آیتم"
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

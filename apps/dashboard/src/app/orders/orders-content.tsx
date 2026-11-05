@@ -37,7 +37,7 @@ export default function OrdersContent() {
   const [search, setSearch] = useQueryState('search');
   const [searchInput, setSearchInput] = useState(search || '');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['orders', page, status, search],
     queryFn: () => {
       const params = new URLSearchParams({ page, limit: '20' });
@@ -45,6 +45,7 @@ export default function OrdersContent() {
       if (search) params.set('search', search);
       return authFetch<PaginatedResponse<Order>>(`/orders?${params}`);
     },
+    retry: false,
   });
 
   const confirmPosMutation = useMutation({
@@ -53,8 +54,24 @@ export default function OrdersContent() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
   });
 
+  const handleRetry = () => {
+    refetch();
+  };
+
   return (
     <div>
+      {/* Error Banner */}
+      {error && (
+        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری سفارش‌ها</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              تلاش مجدد
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="mb-6 flex flex-wrap gap-3">
         <form
           className="flex gap-2"
@@ -121,57 +138,63 @@ export default function OrdersContent() {
             </tr>
           </thead>
           <tbody>
-            {isLoading
-              ? Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="border-b">
-                    <td colSpan={6} className="p-3"><Skeleton className="h-6 w-full" /></td>
-                  </tr>
-                ))
-              : data?.data.length === 0
-                ? (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-muted-foreground">
-                        هنوز سفارشی ثبت نشده است.
-                      </td>
-                    </tr>
-                  )
-                : data?.data.map((order) => (
-                    <tr key={order.id} className="border-b hover:bg-muted/30">
-                      <td className="p-3 font-medium">#{order.orderNumber}</td>
-                      <td className="p-3">{order.table?.code ? `#${order.table.code}` : '—'}</td>
-                      <td className="p-3">{formatPrice(order.totalAmount)}</td>
-                      <td className="p-3">
-                        <div className="flex flex-col gap-1">
-                          <span>{order.payment ? PAYMENT_METHOD_LABELS[order.payment.method] : '—'}</span>
-                          {order.payment && (
-                            <Badge variant="outline" className="w-fit text-xs">
-                              {PAYMENT_STATUS_LABELS[order.payment.status]}
-                            </Badge>
-                          )}
-                        </div>
-                      </td>
-                      <td className="p-3">
-                        <Badge>{ORDER_STATUS_LABELS[order.status]}</Badge>
-                      </td>
-                      <td className="p-3 text-muted-foreground">{formatDate(order.createdAt)}</td>
-                      <td className="p-3">
-                        <div className="flex flex-wrap gap-1">
-                          <Button variant="outline" size="sm" asChild>
-                            <Link href={`/orders/${order.id}`}>جزئیات</Link>
+            {isLoading ? (
+              Array.from({ length: 5 }).map((_, i) => (
+                <tr key={i} className="border-b">
+                  <td colSpan={7} className="p-3"><Skeleton className="h-6 w-full" /></td>
+                </tr>
+              ))
+            ) : error ? (
+              <tr>
+                <td colSpan={7} className="p-8 text-center text-muted-foreground">
+                  خطایی در بارگذاری سفارش‌ها رخ داده است
+                </td>
+              </tr>
+            ) : data?.data.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="p-8 text-center text-muted-foreground">
+                  هنوز سفارشی ثبت نشده است.
+                </td>
+              </tr>
+            ) : (
+              data?.data.map((order) => (
+                <tr key={order.id} className="border-b hover:bg-muted/30">
+                  <td className="p-3 font-medium">#{order.orderNumber}</td>
+                  <td className="p-3">{order.table?.code ? `#${order.table.code}` : '—'}</td>
+                  <td className="p-3">{formatPrice(order.totalAmount)}</td>
+                  <td className="p-3">
+                    <div className="flex flex-col gap-1">
+                      <span>{order.payment ? PAYMENT_METHOD_LABELS[order.payment.method] : '—'}</span>
+                      {order.payment && (
+                        <Badge variant="outline" className="w-fit text-xs">
+                          {PAYMENT_STATUS_LABELS[order.payment.status]}
+                        </Badge>
+                      )}
+                    </div>
+                  </td>
+                  <td className="p-3">
+                    <Badge>{ORDER_STATUS_LABELS[order.status]}</Badge>
+                  </td>
+                  <td className="p-3 text-muted-foreground">{formatDate(order.createdAt)}</td>
+                  <td className="p-3">
+                    <div className="flex flex-wrap gap-1">
+                      <Button variant="outline" size="sm" asChild>
+                        <Link href={`/orders/${order.id}`}>جزئیات</Link>
+                      </Button>
+                      {order.payment?.method === PaymentMethod.POS &&
+                        order.payment.status === 'PENDING' && (
+                          <Button
+                            size="sm"
+                            onClick={() => confirmPosMutation.mutate(order.id)}
+                          >
+                            تأیید پرداخت
                           </Button>
-                          {order.payment?.method === PaymentMethod.POS &&
-                            order.payment.status === 'PENDING' && (
-                              <Button
-                                size="sm"
-                                onClick={() => confirmPosMutation.mutate(order.id)}
-                              >
-                                تأیید پرداخت
-                              </Button>
-                            )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
