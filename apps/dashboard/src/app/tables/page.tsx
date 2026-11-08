@@ -20,10 +20,15 @@ export default function TablesPage() {
   const queryClient = useQueryClient();
   const { register, handleSubmit, reset, setValue, control } = useForm();
 
-  const { data: tables, isLoading } = useQuery({
+  const { data: tables, isLoading, error, refetch } = useQuery({
     queryKey: ['tables'],
     queryFn: () => authFetch<RestaurantTable[]>('/tables'),
+    retry: false,
   });
+
+  const handleRetry = () => {
+    refetch();
+  };
 
   const saveMutation = useMutation({
     mutationFn: (data: Record<string, unknown>) =>
@@ -48,6 +53,18 @@ export default function TablesPage() {
 
   return (
     <div>
+      {/* Error Banner */}
+      {error && (
+        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری میزها</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              تلاش مجدد
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="mb-6 flex items-center justify-end">
         <Button
           onClick={() => {
@@ -148,9 +165,18 @@ export default function TablesPage() {
       )}
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {isLoading
-          ? Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-40" />)
-          : tables?.map((table) => (
+        {isLoading ? (
+          Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-40" />)
+        ) : error ? (
+          <div className="col-span-full rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+            خطایی در بارگذاری میزها رخ داده است
+          </div>
+        ) : tables?.length === 0 ? (
+          <div className="col-span-full rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+            هنوز میزی ایجاد نشده است.
+          </div>
+        ) : (
+          tables?.map((table) => (
               <Card key={table.id}>
                 <CardContent className="space-y-4 p-4">
                   <div className="flex items-center justify-between">
@@ -215,7 +241,8 @@ export default function TablesPage() {
                   </div>
                 </CardContent>
               </Card>
-            ))}
+            ))
+        )}
       </div>
     </div>
   );

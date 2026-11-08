@@ -5,14 +5,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useQueryState } from 'nuqs';
 import Link from 'next/link';
 import { authFetch } from '@/lib/api-client';
-// import {
-//   Select,
-//   SelectContent,
-//   SelectGroup,
-//   SelectItem,
-//   SelectTrigger,
-//   SelectValue,
-// } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Badge,
   Button,
@@ -20,9 +20,12 @@ import {
   Skeleton,
   formatPrice,
   formatDate,
+  Card,
+  CardContent,
 } from '@restaurant/ui';
 import {
   ORDER_STATUS_LABELS,
+  OrderStatus,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
   PaymentMethod,
@@ -37,7 +40,7 @@ export default function OrdersContent() {
   const [search, setSearch] = useQueryState('search');
   const [searchInput, setSearchInput] = useState(search || '');
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['orders', page, status, search],
     queryFn: () => {
       const params = new URLSearchParams({ page, limit: '20' });
@@ -45,104 +48,123 @@ export default function OrdersContent() {
       if (search) params.set('search', search);
       return authFetch<PaginatedResponse<Order>>(`/orders?${params}`);
     },
+    retry: false,
   });
 
   const confirmPosMutation = useMutation({
-    mutationFn: (id: string) =>
-      authFetch(`/orders/${id}/confirm-pos-payment`, { method: 'POST' }),
+    mutationFn: (id: string) => authFetch(`/orders/${id}/confirm-pos-payment`, { method: 'POST' }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['orders'] }),
   });
 
+  const handleRetry = () => {
+    refetch();
+  };
+
   return (
     <div>
-      <div className="mb-6 flex flex-wrap gap-3">
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSearch(searchInput || null);
-            setPage('1');
-          }}
-        >
-          <Input
-            placeholder="جستجو..."
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            className="w-64"
-          />
-          <Button type="submit" variant="secondary">جستجو</Button>
-        </form>
-        {/* <Select value={status || ""}>
-          <SelectTrigger className="w-full max-w-48">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectItem value="">
-                  همه وضعیت‌ها
-              </SelectItem>
-              {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => (
-                <SelectItem key={key} value={key}>
-                  {label}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select> */}
-        <select
-          className="rounded-lg border bg-background px-3 py-2 text-sm"
-          value={status || ''}
-          onChange={(e) => {
-            setStatus(e.target.value || null);
-            setPage('1');
-          }}
-        >
-          <option value="">
-            همه وضعیت‌ها
+      {/* Error Banner */}
+      {error && (
+        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری سفارش‌ها</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              تلاش مجدد
+            </Button>
+          </div>
+        </div>
+      )}
 
-          </option>
-          {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => (
-            <option key={key} value={key}>{label}</option>
-          ))}
-        </select>
-      </div>
+      <Card>
+        <CardContent className="p-4 pt-6">
+          <div className="mb-6 flex flex-wrap gap-3">
+            <form
+              className="flex gap-2"
+              onSubmit={(e) => {
+                e.preventDefault();
+                setSearch(searchInput || null);
+                setPage('1');
+              }}
+            >
+              <Input
+                placeholder="جستجو..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                className="w-64"
+              />
+              <Button type="submit" variant="secondary" className="h-12">
+                جستجو
+              </Button>
+            </form>
+            <Select
+              value={status || ''}
+              onValueChange={(value) => {
+                setStatus(value || null);
+                setPage('1');
+              }}
+            >
+              <SelectTrigger className="min-h-12 w-full max-w-48 bg-background">
+                <SelectValue placeholder="انتخاب وضعیت">
+                  {ORDER_STATUS_LABELS[status as OrderStatus] ?? 'همه وضعیت‌ها'}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectItem value="">همه وضعیت‌ها</SelectItem>
+                  {Object.entries(ORDER_STATUS_LABELS).map(([key, label]) => (
+                    <SelectItem key={key} value={key}>
+                      {label}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
+          </div>
 
-      <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
-            <tr>
-              <th className="p-3 text-right font-medium">شماره</th>
-              <th className="p-3 text-right font-medium">میز</th>
-              <th className="p-3 text-right font-medium">مبلغ</th>
-              <th className="p-3 text-right font-medium">پرداخت</th>
-              <th className="p-3 text-right font-medium">وضعیت</th>
-              <th className="p-3 text-right font-medium">تاریخ</th>
-              <th className="p-3 text-right font-medium">عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading
-              ? Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i} className="border-b">
-                    <td colSpan={6} className="p-3"><Skeleton className="h-6 w-full" /></td>
-                  </tr>
-                ))
-              : data?.data.length === 0
-                ? (
-                    <tr>
-                      <td colSpan={7} className="p-8 text-center text-muted-foreground">
-                        هنوز سفارشی ثبت نشده است.
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="border-b bg-muted">
+                <tr>
+                  <th className="p-3 text-right font-medium">شماره</th>
+                  <th className="p-3 text-right font-medium">میز</th>
+                  <th className="p-3 text-right font-medium">مبلغ</th>
+                  <th className="p-3 text-right font-medium">پرداخت</th>
+                  <th className="p-3 text-right font-medium">وضعیت</th>
+                  <th className="p-3 text-right font-medium">تاریخ</th>
+                  <th className="p-3 text-right font-medium">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                {isLoading ? (
+                  Array.from({ length: 5 }).map((_, i) => (
+                    <tr key={i} className="border-b">
+                      <td colSpan={7} className="p-3">
+                        <Skeleton className="h-6 w-full" />
                       </td>
                     </tr>
-                  )
-                : data?.data.map((order) => (
-                    <tr key={order.id} className="border-b hover:bg-muted/30">
+                  ))
+                ) : error ? (
+                  <tr>
+                    <td colSpan={7} className="p-8 text-center text-muted-foreground">
+                      خطایی در بارگذاری سفارش‌ها رخ داده است
+                    </td>
+                  </tr>
+                ) : data?.data.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-8 text-center text-muted-foreground">
+                      هنوز سفارشی ثبت نشده است.
+                    </td>
+                  </tr>
+                ) : (
+                  data?.data.map((order) => (
+                    <tr key={order.id} className="border-b even:bg-muted hover:bg-muted">
                       <td className="p-3 font-medium">#{order.orderNumber}</td>
                       <td className="p-3">{order.table?.code ? `#${order.table.code}` : '—'}</td>
                       <td className="p-3">{formatPrice(order.totalAmount)}</td>
                       <td className="p-3">
                         <div className="flex flex-col gap-1">
-                          <span>{order.payment ? PAYMENT_METHOD_LABELS[order.payment.method] : '—'}</span>
+                          <span>
+                            {order.payment ? PAYMENT_METHOD_LABELS[order.payment.method] : '—'}
+                          </span>
                           {order.payment && (
                             <Badge variant="outline" className="w-fit text-xs">
                               {PAYMENT_STATUS_LABELS[order.payment.status]}
@@ -161,20 +183,20 @@ export default function OrdersContent() {
                           </Button>
                           {order.payment?.method === PaymentMethod.POS &&
                             order.payment.status === 'PENDING' && (
-                              <Button
-                                size="sm"
-                                onClick={() => confirmPosMutation.mutate(order.id)}
-                              >
+                              <Button size="sm" onClick={() => confirmPosMutation.mutate(order.id)}>
                                 تأیید پرداخت
                               </Button>
                             )}
                         </div>
                       </td>
                     </tr>
-                  ))}
-          </tbody>
-        </table>
-      </div>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </CardContent>
+      </Card>
 
       {data && data.meta.totalPages > 1 && (
         <div className="mt-4 flex justify-center gap-2">

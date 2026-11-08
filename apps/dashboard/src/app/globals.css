@@ -1,5 +1,5 @@
-@import "tw-animate-css";
-@import "shadcn/tailwind.css";
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
 
 @tailwind base;
 @tailwind components;
@@ -20,6 +20,22 @@ body::-webkit-scrollbar-track {
 body::-webkit-scrollbar-thumb {
   background-color: var(--accent-foreground);
   border-radius: 20px;
+}
+
+@keyframes icon-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-icon-in {
+  animation: icon-in 300ms ease-out 500ms both;
 }
 
 @layer base {
@@ -120,7 +136,7 @@ body::-webkit-scrollbar-thumb {
 
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01";
+    font-feature-settings: 'ss01';
     line-height: 1.7;
   }
 

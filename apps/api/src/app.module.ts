@@ -12,7 +12,10 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { SettingsModule } from './settings/settings.module';
 import { UploadsModule } from './uploads/uploads.module';
 import { TablesModule } from './tables/tables.module';
+import { UsersModule } from './users/users.module';
+import { PasswordChangeModule } from './password-change/password-change.module';
 import { User } from './users/user.entity';
+import { PendingPasswordChange } from './password-change/pending-password-change.entity';
 import { Category } from './categories/category.entity';
 import { MenuItem } from './menu/menu-item.entity';
 import { Order } from './orders/order.entity';
@@ -31,7 +34,17 @@ import { Table } from './tables/table.entity';
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
         url: config.get<string>('DATABASE_URL'),
-        entities: [User, Category, MenuItem, Order, OrderItem, Payment, RestaurantSettings, Table],
+        entities: [
+          User,
+          Category,
+          MenuItem,
+          Order,
+          OrderItem,
+          Payment,
+          RestaurantSettings,
+          Table,
+          PendingPasswordChange,
+        ],
         synchronize: config.get('NODE_ENV') !== 'production',
         logging: config.get('NODE_ENV') === 'development',
       }),
@@ -45,6 +58,8 @@ import { Table } from './tables/table.entity';
     SettingsModule,
     UploadsModule,
     TablesModule,
+    UsersModule,
+    PasswordChangeModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

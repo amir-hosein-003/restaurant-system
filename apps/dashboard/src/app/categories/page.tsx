@@ -14,9 +14,10 @@ export default function CategoriesPage() {
   const [showForm, setShowForm] = useState(false);
   const { register, handleSubmit, reset, setValue } = useForm();
 
-  const { data: categories, isLoading } = useQuery({
+  const { data: categories, isLoading, error, refetch } = useQuery({
     queryKey: ['categories-all'],
     queryFn: () => authFetch<Category[]>('/categories?all=true'),
+    retry: false,
   });
 
   const saveMutation = useMutation({
@@ -37,8 +38,24 @@ export default function CategoriesPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['categories-all'] }),
   });
 
+  const handleRetry = () => {
+    refetch();
+  };
+
   return (
     <div>
+      {/* Error Banner */}
+      {error && (
+        <div className="mb-4 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+          <div className="flex items-center justify-between">
+            <span>خطا در بارگذاری دسته‌بندی‌ها</span>
+            <Button variant="outline" size="sm" onClick={handleRetry}>
+              تلاش مجدد
+            </Button>
+          </div>
+        </div>
+      )}
+
       <div className="mb-6 flex items-center justify-end">
         <Button onClick={() => { setShowForm(true); setEditing(null); reset(); }}>
           <Plus className="h-4 w-4" /> افزودن
@@ -87,32 +104,40 @@ export default function CategoriesPage() {
       )}
 
       <div className="space-y-2">
-        {isLoading
-          ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14" />)
-          : categories?.map((cat) => (
-              <div key={cat.id} className="flex items-center justify-between rounded-lg border p-4">
-                <div>
-                  <span className="font-medium">{cat.name}</span>
-                  <Badge variant="outline" className="mr-2">{cat.slug}</Badge>
-                  {!cat.isActive && <Badge variant="secondary">غیرفعال</Badge>}
-                </div>
-                <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" onClick={() => {
-                    setEditing(cat);
-                    setShowForm(true);
-                    setValue('name', cat.name);
-                    setValue('slug', cat.slug);
-                    setValue('sortOrder', cat.sortOrder);
-                    setValue('isActive', cat.isActive);
-                  }}>
-                    <Pencil className="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" onClick={() => deleteMutation.mutate(cat.id)}>
-                    <Trash2 className="h-4 w-4 text-destructive" />
-                  </Button>
-                </div>
+        {isLoading ? (
+          Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14" />)
+        ) : error ? (
+          <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-destructive">
+            خطایی در بارگذاری دسته‌بندی‌ها رخ داده است
+          </div>
+        ) : categories?.length === 0 ? (
+          <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
+            هنوز دسته‌بندی‌ای ایجاد نشده است.
+          </div>
+        ) : categories?.map((cat) => (
+            <div key={cat.id} className="flex items-center justify-between rounded-lg border p-4">
+              <div>
+                <span className="font-medium">{cat.name}</span>
+                <Badge variant="outline" className="mr-2">{cat.slug}</Badge>
+                {!cat.isActive && <Badge variant="secondary">غیرفعال</Badge>}
               </div>
-            ))}
+              <div className="flex gap-1">
+                <Button variant="ghost" size="icon" onClick={() => {
+                  setEditing(cat);
+                  setShowForm(true);
+                  setValue('name', cat.name);
+                  setValue('slug', cat.slug);
+                  setValue('sortOrder', cat.sortOrder);
+                  setValue('isActive', cat.isActive);
+                }}>
+                  <Pencil className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => deleteMutation.mutate(cat.id)}>
+                  <Trash2 className="h-4 w-4 text-destructive" />
+                </Button>
+              </div>
+            </div>
+          ))}
       </div>
     </div>
   );

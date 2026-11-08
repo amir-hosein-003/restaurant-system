@@ -21,6 +21,13 @@ export class User {
   @Column()
   name: string;
 
+  /**
+   * شماره تلفن شخصی کاربر (مثلاً برای دریافت کد یکبارمصرف).
+   * این مقدار با شماره تماس عمومی رستوران (restaurant_settings.phone) متفاوت است.
+   */
+  @Column({ type: 'varchar', nullable: true })
+  phone: string | null;
+
   @Column({ type: 'enum', enum: UserRole, default: UserRole.STAFF })
   role: UserRole;
 
