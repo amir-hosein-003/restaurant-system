@@ -9,9 +9,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, IsNull, Repository } from 'typeorm';
 import { User } from '../users/user.entity';
 import { hashPassword, verifyPassword } from '../auth/password.util';
-import { OtpNotifierService } from './otp-notifier.service';
 import { OtpPurpose, PendingPasswordChange } from './pending-password-change.entity';
 import { OTP_MAX_ATTEMPTS, OTP_TTL_MS, generateOtp } from './otp.util';
+import { SmsService } from '@/sms/sms.service';
 
 @Injectable()
 export class PasswordChangeService {
@@ -21,7 +21,7 @@ export class PasswordChangeService {
     @InjectRepository(PendingPasswordChange)
     private pendingRepo: Repository<PendingPasswordChange>,
     private dataSource: DataSource,
-    private otpNotifier: OtpNotifierService,
+    private smsService: SmsService,
   ) {}
 
   /**
@@ -71,7 +71,7 @@ export class PasswordChangeService {
     });
     await this.pendingRepo.save(pending);
 
-    await this.otpNotifier.send({ id: user.id, phone: user.phone }, otp);
+    await this.smsService.sendOtp(user.phone, otp);
 
     return {
       message: 'کد تأیید ارسال شد',
