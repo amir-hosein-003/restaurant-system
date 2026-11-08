@@ -27,10 +27,14 @@ export default function ThemeToggle() {
       type="button"
       onClick={toggleTheme}
       aria-label="تغییر تم"
-      className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-primary-foreground"
+      className="relative h-9 w-16 rounded-lg bg-background text-primary-foreground"
     >
-      <Sun className="size-5 dark:hidden text-primary" />
-      <Moon className="hidden size-5 dark:text-primary dark:block" />
+      <div
+        className={`absolute top-1 flex h-7 w-7 items-center justify-center rounded-sm bg-accent text-primary-foreground transition-transform duration-500 ease-in-out dark:-translate-x-8 -translate-x-1`}
+      >
+        <Sun className="size-5 dark:hidden animate-icon-in text-primary" />
+        <Moon className="hidden size-5 dark:text-primary dark:block animate-icon-in" />
+      </div>
     </button>
   );
 }
