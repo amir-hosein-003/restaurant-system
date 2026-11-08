@@ -155,7 +155,7 @@ export default function StaffManagementPage() {
 
           <div className="mt-6 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="border-b bg-muted/50">
+              <thead className="border-b bg-muted">
                 <tr>
                   <th className="p-3 text-right">نام</th>
                   <th className="p-3 text-right">ایمیل</th>
@@ -189,7 +189,7 @@ export default function StaffManagementPage() {
                   </tr>
                 ) : (
                   filteredStaff?.map((item) => (
-                    <tr key={item.id} className="">
+                    <tr key={item.id} className="border-t even:bg-muted hover:bg-muted">
                       <td className="p-3 font-medium">{item.name}</td>
                       <td className="p-3">{item.email}</td>
                       <td className="p-3">{item.phone || '—'}</td>
