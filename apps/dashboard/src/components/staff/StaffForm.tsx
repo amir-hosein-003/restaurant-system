@@ -88,17 +88,16 @@ export default function StaffForm({ staff, onCancel, onSuccess }: StaffFormProps
   return (
     <Card className="mb-6">
       <CardHeader className="border-b bg-muted/30">
-        <CardTitle className="text-lg">
-          {staff ? 'ویرایش کارمند' : 'افزودن کارمند جدید'}
-        </CardTitle>
+        <CardTitle className="text-lg">{staff ? 'ویرایش کارمند' : 'افزودن کارمند جدید'}</CardTitle>
       </CardHeader>
       <CardContent className="p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="email">ایمیل *</Label>
+              <Label htmlFor="email">ایمیل</Label>
               <Input
                 id="email"
+                autoComplete="off"
                 type="email"
                 disabled={!!staff}
                 placeholder="example@email.com"
@@ -110,13 +109,11 @@ export default function StaffForm({ staff, onCancel, onSuccess }: StaffFormProps
                   },
                 })}
               />
-              {errors.email && (
-                <p className="text-sm text-red-600">{errors.email.message}</p>
-              )}
+              {errors.email && <p className="text-sm text-red-600">{errors.email.message}</p>}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="name">نام *</Label>
+              <Label htmlFor="name">نام</Label>
               <Input
                 id="name"
                 placeholder="نام کارمند"
@@ -128,16 +125,15 @@ export default function StaffForm({ staff, onCancel, onSuccess }: StaffFormProps
                   },
                 })}
               />
-              {errors.name && (
-                <p className="text-sm text-red-600">{errors.name.message}</p>
-              )}
+              {errors.name && <p className="text-sm text-red-600">{errors.name.message}</p>}
             </div>
 
             {!staff && (
               <div className="space-y-2">
-                <Label htmlFor="password">رمز عبور *</Label>
+                <Label htmlFor="password">رمز عبور</Label>
                 <Input
                   id="password"
+                  autoComplete="off"
                   type="password"
                   placeholder="حداقل ۶ کاراکتر"
                   {...register('password', {
@@ -166,9 +162,7 @@ export default function StaffForm({ staff, onCancel, onSuccess }: StaffFormProps
                   },
                 })}
               />
-              {errors.phone && (
-                <p className="text-sm text-red-600">{errors.phone.message}</p>
-              )}
+              {errors.phone && <p className="text-sm text-red-600">{errors.phone.message}</p>}
             </div>
           </div>
 
@@ -194,9 +188,7 @@ export default function StaffForm({ staff, onCancel, onSuccess }: StaffFormProps
                 <span>مدیر</span>
               </label>
             </div>
-            {errors.role && (
-              <p className="text-sm text-red-600">انتخاب نقش الزامی است</p>
-            )}
+            {errors.role && <p className="text-sm text-red-600">انتخاب نقش الزامی است</p>}
           </div>
 
           <div className="flex items-center gap-2">

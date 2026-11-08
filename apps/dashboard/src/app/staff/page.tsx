@@ -7,6 +7,14 @@ import { Button, Badge, Skeleton, Card, CardContent } from '@restaurant/ui';
 import type { PaginatedResponse, StaffUser } from '@restaurant/types';
 import { Plus, Pencil, Trash2, Search, Filter } from 'lucide-react';
 import StaffForm from '@/components/staff/StaffForm';
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 export default function StaffManagementPage() {
   const queryClient = useQueryClient();
@@ -120,15 +128,28 @@ export default function StaffManagementPage() {
             </div>
             <div className="flex items-center gap-2">
               <Filter className="h-4 w-4" />
-              <select
+              <Select
                 value={roleFilter}
-                onChange={(e) => setRoleFilter(e.target.value as 'all' | 'ADMIN' | 'STAFF')}
-                className="flex h-10 w-[180px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                onValueChange={(value) => setRoleFilter(value as 'all' | 'ADMIN' | 'STAFF')}
               >
-                <option value="all">همه نقش‌ها</option>
-                <option value="ADMIN">مدیر</option>
-                <option value="STAFF">کارمند</option>
-              </select>
+                <SelectTrigger className="min-h-10 w-64 bg-background">
+                  <SelectValue placeholder="انتخاب دسته‌بندی">
+                    {roleFilter === 'all'
+                      ? 'همه نقش‌ها'
+                      : roleFilter === 'ADMIN'
+                        ? 'مدیر'
+                        : 'کارمند'}
+                  </SelectValue>
+                </SelectTrigger>
+
+                <SelectContent>
+                  <SelectGroup>
+                    <SelectItem value={'all'}>همه نقش‌ها</SelectItem>
+                    <SelectItem value={'ADMIN'}>مدیر</SelectItem>
+                    <SelectItem value={'STAFF'}>کارمند</SelectItem>
+                  </SelectGroup>
+                </SelectContent>
+              </Select>
             </div>
           </div>
 

@@ -5,12 +5,9 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Controller, useForm } from 'react-hook-form';
 import Image from 'next/image';
 import { ImagePlus, Loader2, X } from 'lucide-react';
-
 import { Button, Card, CardContent, Input, Label, Textarea } from '@restaurant/ui';
 import type { Category, MenuItem } from '@restaurant/types';
-
 import { authFetch, getImageUrl } from '@/lib/api-client';
-
 import {
   Select,
   SelectContent,

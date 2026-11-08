@@ -80,4 +80,8 @@ export class StaffQueryDto {
   @IsInt()
   @Min(1)
   limit?: number;
+  
+  @IsOptional()
+  @IsString()
+  role?: UserRole;
 }
