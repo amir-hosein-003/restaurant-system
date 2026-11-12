@@ -3,7 +3,6 @@
 import { usePathname } from 'next/navigation';
 
 import {
-  Breadcrumb,
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
@@ -12,7 +11,6 @@ import {
 } from '@/components/ui/breadcrumb';
 import { t } from '@/lib/dashboardPathObj';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import { Separator } from '@/components/ui/separator';
 
 import ThemeToggle from './ThemeToggle';
 
