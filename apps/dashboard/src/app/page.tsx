@@ -83,10 +83,10 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-8 gap-4 mt-6">
-        <div className="col-span-6 min-h-36">
+        <div className="col-span-1 md:col-span-6 min-h-36">
           <OrdersBarChartPage />
         </div>
-        <div className="col-span-2 grid grid-rows-3 gap-4">
+        <div className="col-span-1 md:col-span-2 grid grid-rows-3 gap-4">
           <Card className="bg-sidebar">
             <CardHeader className="pb-6">
               <CardTitle className="text-sm font-medium text-muted-foreground">

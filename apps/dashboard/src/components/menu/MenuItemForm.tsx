@@ -285,11 +285,11 @@ const MenuItemForm = ({ item, categories, onCancel, onSuccess }: MenuItemFormPro
 
   return (
     <Card className="mb-6">
-      <CardContent className="p-4">
+      <CardContent className="bg-sidebar p-4">
         <form onSubmit={handleSubmit(onSubmit)} className="grid gap-4 sm:grid-cols-2">
           {/* Image */}
-          <div className="flex flex-row gap-4 sm:col-span-2">
-            <div>
+          <div className="flex flex-col sm:flex-row gap-4 sm:col-span-2">
+            <div className="mx-auto sm:mx-0">
               <Label>تصویر</Label>
 
               <input
@@ -332,7 +332,7 @@ const MenuItemForm = ({ item, categories, onCancel, onSuccess }: MenuItemFormPro
                 <button
                   type="button"
                   onClick={openFilePicker}
-                  className="mt-2 flex h-48 w-48 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+                  className="mt-2 flex h-48 w-48 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-background text-muted-foreground transition-colors hover:border-primary hover:text-primary"
                 >
                   <ImagePlus className="h-8 w-8" />
                   <span className="text-xs">انتخاب تصویر</span>
@@ -355,7 +355,7 @@ const MenuItemForm = ({ item, categories, onCancel, onSuccess }: MenuItemFormPro
             </div>
 
             {/* Basic Information */}
-            <div className="grid w-full gap-4 sm:grid-cols-2">
+            <div className="grid w-full gap-4 grid-cols-1 sm:grid-cols-2">
               <div>
                 <Label>نام</Label>
 

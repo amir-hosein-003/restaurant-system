@@ -87,10 +87,10 @@ export default function StaffForm({ staff, onCancel, onSuccess }: StaffFormProps
 
   return (
     <Card className="mb-6">
-      <CardHeader className="border-b bg-muted/30">
+      {/* <CardHeader className="border-b bg-muted/30">
         <CardTitle className="text-lg">{staff ? 'ویرایش کارمند' : 'افزودن کارمند جدید'}</CardTitle>
-      </CardHeader>
-      <CardContent className="p-6">
+      </CardHeader> */}
+      <CardContent className="bg-sidebar p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">

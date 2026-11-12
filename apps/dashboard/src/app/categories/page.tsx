@@ -14,7 +14,12 @@ export default function CategoriesPage() {
   const [showForm, setShowForm] = useState(false);
   const { register, handleSubmit, reset, setValue } = useForm();
 
-  const { data: categories, isLoading, error, refetch } = useQuery({
+  const {
+    data: categories,
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
     queryKey: ['categories-all'],
     queryFn: () => authFetch<Category[]>('/categories?all=true'),
     retry: false,
@@ -57,14 +62,20 @@ export default function CategoriesPage() {
       )}
 
       <div className="mb-6 flex items-center justify-end">
-        <Button onClick={() => { setShowForm(true); setEditing(null); reset(); }}>
+        <Button
+          onClick={() => {
+            setShowForm(true);
+            setEditing(null);
+            reset();
+          }}
+        >
           <Plus className="h-4 w-4" /> افزودن
         </Button>
       </div>
 
       {showForm && (
         <Card className="mb-6">
-          <CardContent className="p-4">
+          <CardContent className="bg-sidebar p-4">
             <form
               onSubmit={handleSubmit((data) =>
                 saveMutation.mutate({
@@ -89,14 +100,19 @@ export default function CategoriesPage() {
               </div>
               <div>
                 <Label>فعال</Label>
-                <select {...register('isActive')} className="mt-1 w-full rounded-lg border px-3 py-2">
+                <select
+                  {...register('isActive')}
+                  className="mt-1 w-full rounded-lg border px-3 py-2"
+                >
                   <option value="true">بله</option>
                   <option value="false">خیر</option>
                 </select>
               </div>
               <div className="flex gap-2 sm:col-span-2">
                 <Button type="submit">{editing ? 'ذخیره' : 'افزودن'}</Button>
-                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>انصراف</Button>
+                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+                  انصراف
+                </Button>
               </div>
             </form>
           </CardContent>
@@ -114,22 +130,32 @@ export default function CategoriesPage() {
           <div className="rounded-lg border border-dashed p-8 text-center text-muted-foreground">
             هنوز دسته‌بندی‌ای ایجاد نشده است.
           </div>
-        ) : categories?.map((cat) => (
-            <div key={cat.id} className="flex items-center justify-between rounded-lg border p-4">
+        ) : (
+          categories?.map((cat) => (
+            <div
+              key={cat.id}
+              className="flex items-center justify-between rounded-lg border bg-sidebar hover:bg-muted p-4"
+            >
               <div>
                 <span className="font-medium">{cat.name}</span>
-                <Badge variant="outline" className="mr-2">{cat.slug}</Badge>
+                <Badge variant="outline" className="mr-2">
+                  {cat.slug}
+                </Badge>
                 {!cat.isActive && <Badge variant="secondary">غیرفعال</Badge>}
               </div>
               <div className="flex gap-1">
-                <Button variant="ghost" size="icon" onClick={() => {
-                  setEditing(cat);
-                  setShowForm(true);
-                  setValue('name', cat.name);
-                  setValue('slug', cat.slug);
-                  setValue('sortOrder', cat.sortOrder);
-                  setValue('isActive', cat.isActive);
-                }}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => {
+                    setEditing(cat);
+                    setShowForm(true);
+                    setValue('name', cat.name);
+                    setValue('slug', cat.slug);
+                    setValue('sortOrder', cat.sortOrder);
+                    setValue('isActive', cat.isActive);
+                  }}
+                >
                   <Pencil className="h-4 w-4" />
                 </Button>
                 <Button variant="ghost" size="icon" onClick={() => deleteMutation.mutate(cat.id)}>
@@ -137,7 +163,8 @@ export default function CategoriesPage() {
                 </Button>
               </div>
             </div>
-          ))}
+          ))
+        )}
       </div>
     </div>
   );
