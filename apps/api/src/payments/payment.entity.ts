@@ -7,10 +7,14 @@ import {
   UpdateDateColumn,
   OneToOne,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { Order } from '../orders/order.entity';
 
 @Entity('payments')
+@Index('idx_payments_order_id', ['orderId'])
+@Index('idx_payments_status', ['status'])
+@Index('idx_payments_method', ['method'])
 export class Payment {
   @PrimaryGeneratedColumn('uuid')
   id: string;

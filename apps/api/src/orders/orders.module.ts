@@ -10,10 +10,11 @@ import { SettingsModule } from '../settings/settings.module';
 import { Table } from '../tables/table.entity';
 import { TablesModule } from '../tables/tables.module';
 import { OrdersGateway } from './orders.gateway';
+import { MenuItem } from '@/menu/menu-item.entity';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Order, OrderItem, Payment, Table]),
+    TypeOrmModule.forFeature([Order, OrderItem, Payment, Table, MenuItem]),
     MenuModule,
     SettingsModule,
     TablesModule,

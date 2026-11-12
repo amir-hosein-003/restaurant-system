@@ -5,10 +5,14 @@ import {
   CreateDateColumn,
   UpdateDateColumn,
   OneToMany,
+  Index,
 } from 'typeorm';
 import { Order } from '../orders/order.entity';
 
 @Entity('tables')
+@Index('idx_tables_code', ['code'], { unique: true })
+@Index('idx_tables_is_active', ['isActive'])
+@Index('idx_tables_allow_orders', ['allowOrders'])
 export class Table {
   @PrimaryGeneratedColumn('uuid')
   id: string;

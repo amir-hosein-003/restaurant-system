@@ -1,0 +1,20 @@
+npm notice run npx
+npm notice run tsx -e 
+npm notice run import('pg').then(pg => {
+npm notice run   const client = new pg.Client(process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/restaurant');
+npm notice run   client.connect();
+npm notice run   client.query('SELECT MAX("orderNumber") as max_order FROM orders')
+npm notice run     .then(result => {
+npm notice run       const maxOrder = result.rows[0].max_order || 0;
+npm notice run       return client.query('SELECT last_value, is_called FROM order_number_seq')
+npm notice run         .then(seq => ({ maxOrder, seqValue: seq.rows[0].last_value, isCalled: seq.rows[0].is_called }));
+npm notice run     })
+npm notice run     .then(data => {
+npm notice run       console.log(JSON.stringify(data));
+npm notice run       client.end();
+npm notice run     })
+npm notice run     .catch(err => {
+npm notice run       console.error(JSON.stringify({ error: err.message }));
+npm notice run       client.end();
+npm notice run     });
+npm notice run });

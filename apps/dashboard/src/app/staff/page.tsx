@@ -94,7 +94,7 @@ export default function StaffManagementPage() {
         </div>
       )}
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-end">
+      <div className="flex items-center justify-end">
         <Button onClick={openCreateForm}>
           <Plus className="h-4 w-4" />
           افزودن کارمند

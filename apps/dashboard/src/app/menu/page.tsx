@@ -14,13 +14,22 @@ export default function MenuManagementPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
 
-  const { data: menu, isLoading, error: menuError, refetch: refetchMenu } = useQuery({
+  const {
+    data: menu,
+    isLoading,
+    error: menuError,
+    refetch: refetchMenu,
+  } = useQuery({
     queryKey: ['menu-admin'],
     queryFn: () => authFetch<PaginatedResponse<MenuItem>>('/menu/admin?limit=100'),
     retry: false,
   });
 
-  const { data: categories = [], error: categoriesError, refetch: refetchCategories } = useQuery({
+  const {
+    data: categories = [],
+    error: categoriesError,
+    refetch: refetchCategories,
+  } = useQuery({
     queryKey: ['categories-all'],
     queryFn: () => authFetch<Category[]>('/categories?all=true'),
     retry: false,
@@ -91,8 +100,8 @@ export default function MenuManagementPage() {
       )}
 
       <div className="overflow-x-auto rounded-xl border">
-        <table className="w-full text-sm">
-          <thead className="border-b bg-muted/50">
+        <table className="w-full text-sm bg-card">
+          <thead className="border-b bg-muted">
             <tr>
               <th className="p-3 text-right">نام</th>
               <th className="p-3 text-right">دسته</th>
@@ -125,7 +134,7 @@ export default function MenuManagementPage() {
               </tr>
             ) : (
               menu?.data.map((item) => (
-                <tr key={item.id} className="border-b">
+                <tr key={item.id} className="border-b even:bg-muted hover:bg-muted">
                   <td className="p-3 font-medium">{item.name}</td>
 
                   <td className="p-3">{item.category?.name || '—'}</td>

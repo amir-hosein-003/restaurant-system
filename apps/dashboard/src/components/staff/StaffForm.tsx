@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { authFetch } from '@/lib/api-client';
-import { Button, Input, Label, Card, CardContent, CardHeader, CardTitle } from '@restaurant/ui';
+import { Button, Input, Label, Card, CardContent } from '@restaurant/ui';
 import type { StaffUser } from '@restaurant/types';
 import { UserRole } from '@restaurant/types';
 
@@ -87,10 +87,7 @@ export default function StaffForm({ staff, onCancel, onSuccess }: StaffFormProps
 
   return (
     <Card className="mb-6">
-      <CardHeader className="border-b bg-muted/30">
-        <CardTitle className="text-lg">{staff ? 'ویرایش کارمند' : 'افزودن کارمند جدید'}</CardTitle>
-      </CardHeader>
-      <CardContent className="p-6">
+      <CardContent className="bg-sidebar p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-2">
