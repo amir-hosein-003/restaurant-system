@@ -299,8 +299,7 @@ export default function SettingsPage() {
                       />
                       {passwordChangeMutation.isError && (
                         <p className="text-xs text-red-600 mt-1">
-                          {(passwordChangeMutation.error as any)?.message ||
-                            'خطا در تغییر رمز عبور'}
+                          {passwordChangeMutation.error?.message || 'خطا در تغییر رمز عبور'}
                         </p>
                       )}
                     </div>
@@ -373,7 +372,7 @@ export default function SettingsPage() {
                       />
                       {passwordChangeMutation.isError && (
                         <p className="text-xs text-red-600 mt-1">
-                          {(passwordChangeMutation.error as any)?.message || 'کد تأیید نامعتبر است'}
+                          {passwordChangeMutation.error?.message || 'کد تأیید نامعتبر است'}
                         </p>
                       )}
                     </div>

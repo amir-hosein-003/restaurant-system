@@ -15,6 +15,9 @@ interface CartStore {
   clearCart: () => void;
   totalItems: () => number;
   subtotal: () => number;
+  checkoutLocked: boolean;
+  setCheckoutLocked: (locked: boolean) => void;
+  validateCartItems: (availableItems: MenuItem[]) => boolean;
 }
 
 export const useCartStore = create<CartStore>()(
@@ -56,6 +59,21 @@ export const useCartStore = create<CartStore>()(
       totalItems: () => get().items.reduce((sum, i) => sum + i.quantity, 0),
       subtotal: () =>
         get().items.reduce((sum, i) => sum + i.menuItem.price * i.quantity, 0),
+      checkoutLocked: false,
+      setCheckoutLocked: (locked) => set({ checkoutLocked: locked }),
+      validateCartItems: (availableItems) => {
+        const availableMap = new Map(availableItems.map((item) => [item.id, item]));
+        const allAvailable = get().items.every((cartItem) =>
+          availableMap.has(cartItem.menuItem.id),
+        );
+        if (!allAvailable) {
+          // Clean up unavailable items from cart
+          set((state) => ({
+            items: state.items.filter((cartItem) => availableMap.has(cartItem.menuItem.id)),
+          }));
+        }
+        return allAvailable;
+      },
     }),
     { name: 'restaurant-cart' },
   ),

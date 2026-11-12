@@ -9,12 +9,16 @@ import {
   OneToOne,
   ManyToOne,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { OrderItem } from './order-item.entity';
 import { Payment } from '../payments/payment.entity';
 import { Table } from '../tables/table.entity';
 
 @Entity('orders')
+@Index('idx_orders_status', ['status'])
+@Index('idx_orders_table_id', ['tableId'])
+@Index('idx_orders_created_at', ['createdAt'])
 export class Order {
   @PrimaryGeneratedColumn('uuid')
   id: string;
@@ -44,10 +48,10 @@ export class Order {
   @JoinColumn({ name: 'tableId' })
   table: Table;
 
-  @OneToMany(() => OrderItem, (item) => item.order, { cascade: true, eager: true })
+  @OneToMany(() => OrderItem, (item) => item.order, { cascade: true })
   items: OrderItem[];
 
-  @OneToOne(() => Payment, (payment) => payment.order, { cascade: true, eager: true })
+  @OneToOne(() => Payment, (payment) => payment.order, { cascade: true })
   payment: Payment;
 
   @CreateDateColumn()

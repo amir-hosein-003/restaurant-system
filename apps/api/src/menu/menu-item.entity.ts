@@ -6,10 +6,13 @@ import {
   UpdateDateColumn,
   ManyToOne,
   JoinColumn,
+  Index,
 } from 'typeorm';
 import { Category } from '../categories/category.entity';
 
 @Entity('menu_items')
+@Index('idx_menu_items_is_available', ['isAvailable'])
+@Index('idx_menu_items_category_id', ['categoryId'])
 export class MenuItem {
   @PrimaryGeneratedColumn('uuid')
   id: string;
