@@ -12,7 +12,11 @@ export class AddOrderNumberSequence1793836800001 implements MigrationInterface {
     // Reset sequence to be higher than max existing order number
     // This prevents duplicate key violations when inserting new orders
     await queryRunner.query(
-      `SELECT setval('order_number_seq', COALESCE((SELECT MAX(orderNumber) FROM orders), 1000), true)`
+      `SELECT setval(
+        'order_number_seq',
+        COALESCE((SELECT MAX("orderNumber") FROM "orders"), 1000),
+        true
+      )`
     );
   }
 
