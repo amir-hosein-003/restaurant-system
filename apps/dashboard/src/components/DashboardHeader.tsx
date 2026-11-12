@@ -24,31 +24,28 @@ const DashboardHeader = () => {
     <header className="sticky top-6 flex h-12 shrink-0 items-center justify-between gap-2 rounded-lg border bg-sidebar px-4 my-6 mx-4 z-50">
       <div className="flex flex-row items-center gap-2">
         <SidebarTrigger className="cursor-pointer" />
-        <Separator orientation="vertical" className="mx-2 data-[orientation=vertical]:h-4" />
-        <Breadcrumb>
-          <BreadcrumbList>
-            {pathname === '/' && (
+
+        <BreadcrumbList className="flex-nowrap gap-1.5 whitespace-nowrap text-xs sm:gap-2 sm:text-sm">
+          {pathname === '/' && (
+            <BreadcrumbItem>
+              <BreadcrumbLink href="/">داشبورد</BreadcrumbLink>
+            </BreadcrumbItem>
+          )}
+
+          {pathname !== '/' && pathArray.length > 1 && (
+            <>
               <BreadcrumbItem>
-                <BreadcrumbLink href="/" className="">
-                  داشبورد
-                </BreadcrumbLink>
+                <BreadcrumbLink href="/">داشبورد</BreadcrumbLink>
               </BreadcrumbItem>
-            )}
-            {pathArray.length > 1 && pathname !== '/' && (
-              <>
-                <BreadcrumbItem>
-                  <BreadcrumbLink href="/" className="">
-                    داشبورد
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator className="hidden md:block rotate-180" />
-                <BreadcrumbItem>
-                  <BreadcrumbPage className="">{t(pathArray[1])}</BreadcrumbPage>
-                </BreadcrumbItem>
-              </>
-            )}
-          </BreadcrumbList>
-        </Breadcrumb>
+
+              <BreadcrumbSeparator className="rotate-180" />
+
+              <BreadcrumbItem>
+                <BreadcrumbPage>{t(pathArray[1])}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </>
+          )}
+        </BreadcrumbList>
       </div>
       <div className="flex flex-row items-center gap-4">
         <ThemeToggle />
