@@ -46,10 +46,7 @@ import { Table } from './tables/table.entity';
           PendingPasswordChange,
         ],
         synchronize: config.get('NODE_ENV') !== 'production',
-        // logging: config.get('NODE_ENV') === 'development',
-
-        // logging: ['query', 'error'],
-        maxQueryExecutionTime: 1000,
+        logging: config.get('NODE_ENV') === 'development',
       }),
     }),
     AuthModule,

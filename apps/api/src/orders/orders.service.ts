@@ -4,12 +4,7 @@ import {
   PaymentMethod,
   PaymentStatus,
 } from '@restaurant/types';
-import {
-  Injectable,
-  BadRequestException,
-  NotFoundException,
-  Logger,
-} from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, In } from 'typeorm';
 import { Order } from './order.entity';
@@ -269,7 +264,8 @@ export class OrdersService {
     }
 
     // Conditional update - only update if status hasn't changed
-    const result = await this.ordersRepo.createQueryBuilder()
+    const result = await this.ordersRepo
+      .createQueryBuilder()
       .update(Order)
       .set({ status: dto.status })
       .where('id = :id AND status = :currentStatus', {
@@ -326,67 +322,6 @@ export class OrdersService {
     return this.findOne(id);
   }
 
-  // async confirmPosPayment(orderId: string) {
-  //   return this.dataSource.transaction(async (manager) => {
-  //     // Lock the order first, then payment - consistent lock ordering
-  //     const order = await manager
-  //       .createQueryBuilder(Order, 'order')
-  //       .setLock('pessimistic_write', undefined, ['o'])
-  //       .leftJoinAndSelect('order.payment', 'payment')
-  //       .where({ id: orderId })
-  //       .getOne();
-
-  //     if (!order) {
-  //       throw new NotFoundException('سفارش یافت نشد');
-  //     }
-
-  //     if (!order.payment || order.payment.method !== PaymentMethod.POS) {
-  //       throw new BadRequestException('این سفارش پرداخت کارت‌خوان ندارد');
-  //     }
-
-  //     // Conditional update to confirm payment (only if still pending)
-  //     const paymentUpdateResult = await manager
-  //       .createQueryBuilder()
-  //       .update(Payment)
-  //       .set({ status: PaymentStatus.PAID })
-  //       .where('id = :id AND status = :currentStatus', {
-  //         id: order.payment.id,
-  //         currentStatus: PaymentStatus.PENDING,
-  //       })
-  //       .execute();
-
-  //     if (!paymentUpdateResult.affected) {
-  //       if (order.payment.status === PaymentStatus.PAID) {
-  //         throw new BadRequestException('پرداخت قبلاً تأیید شده است');
-  //       }
-  //       throw new BadRequestException('پرداخت تأیید نشد');
-  //     }
-
-  //     // Update order status to confirmed if still pending
-  //     if (order.status === OrderStatus.PENDING) {
-  //       const orderUpdateResult = await manager
-  //         .createQueryBuilder()
-  //         .update(Order)
-  //         .set({ status: OrderStatus.CONFIRMED })
-  //         .where('id = :id AND status = :currentStatus', {
-  //           id: order.id,
-  //           currentStatus: OrderStatus.PENDING,
-  //         })
-  //         .execute();
-
-  //       if (orderUpdateResult.affected) {
-  //         this.ordersGateway.emitOrderStatusUpdated({
-  //           orderNumber: order.orderNumber,
-  //           status: OrderStatus.CONFIRMED,
-  //           orderItems: order.items,
-  //         });
-  //       }
-  //     }
-
-  //     return this.formatOrder(order);
-  //   });
-  // }
-
   async confirmPosPayment(orderId: string) {
     return this.dataSource.transaction(async (manager) => {
       // 1. Lock only the order row
@@ -395,20 +330,20 @@ export class OrdersService {
         .setLock('pessimistic_write')
         .where('o.id = :orderId', { orderId })
         .getOne();
-  
+
       if (!order) {
         throw new NotFoundException('سفارش یافت نشد');
       }
-  
+
       // 2. Load payment separately
       const payment = await manager.findOne(Payment, {
         where: { orderId },
       });
-  
+
       if (!payment || payment.method !== PaymentMethod.POS) {
         throw new BadRequestException('این سفارش پرداخت کارت‌خوان ندارد');
       }
-  
+
       // 3. Conditional payment update
       const paymentUpdateResult = await manager
         .createQueryBuilder()
@@ -419,15 +354,13 @@ export class OrdersService {
           currentStatus: PaymentStatus.PENDING,
         })
         .execute();
-  
+
       if (!paymentUpdateResult.affected) {
         throw new BadRequestException(
-          payment.status === PaymentStatus.PAID
-            ? 'پرداخت قبلاً تأیید شده است'
-            : 'پرداخت تأیید نشد',
+          payment.status === PaymentStatus.PAID ? 'پرداخت قبلاً تأیید شده است' : 'پرداخت تأیید نشد',
         );
       }
-  
+
       // 4. Confirm order
       if (order.status === OrderStatus.PENDING) {
         const orderUpdateResult = await manager
@@ -439,7 +372,7 @@ export class OrdersService {
             currentStatus: OrderStatus.PENDING,
           })
           .execute();
-  
+
         if (orderUpdateResult.affected) {
           this.ordersGateway.emitOrderStatusUpdated({
             orderNumber: order.orderNumber,
@@ -450,12 +383,12 @@ export class OrdersService {
           });
         }
       }
-  
+
       // 5. Synchronize in-memory entities
       payment.status = PaymentStatus.PAID;
       order.status = OrderStatus.CONFIRMED;
       order.payment = payment;
-  
+
       return this.formatOrder(order);
     });
   }
@@ -519,10 +452,9 @@ export class OrdersService {
   async createWithIdempotency(dto: CreateOrderDto, requestId: string) {
     return this.dataSource.transaction(async (manager) => {
       // First check if this requestId was already processed
-      const existingKey = await manager.query(
-        `SELECT * FROM idempotency_keys WHERE key = $1`,
-        [requestId],
-      );
+      const existingKey = await manager.query(`SELECT * FROM idempotency_keys WHERE key = $1`, [
+        requestId,
+      ]);
 
       if (existingKey.length > 0) {
         const existingOrder = await manager.findOne(Order, {

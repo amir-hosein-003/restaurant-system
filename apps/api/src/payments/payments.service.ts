@@ -17,84 +17,6 @@ export class PaymentsService {
     private paymentProvider: ZarinpalProvider,
   ) {}
 
-  // async initiateOnlinePayment(orderId: string) {
-  //   return this.dataSource.transaction(async (manager) => {
-  //     const order = await manager
-  //       .createQueryBuilder(Order, 'order')
-  //       .setLock('pessimistic_write', undefined, ['order'])
-  //       .leftJoinAndSelect('order.payment', 'payment')
-  //       .where({ id: orderId })
-  //       .getOne();
-
-  //     if (!order) throw new NotFoundException('سفارش یافت نشد');
-  //     if (!order.payment || order.payment.method !== PaymentMethod.ONLINE) {
-  //       throw new BadRequestException('این سفارش پرداخت آنلاین ندارد');
-  //     }
-
-  //     // Check if payment was already processed
-  //     if (order.payment.status !== PaymentStatus.PENDING) {
-  //       throw new BadRequestException('پرداخت قبلاً انجام شده است');
-  //     }
-
-  //     const result = await this.paymentProvider.initiatePayment(
-  //       Number(order.totalAmount),
-  //       order.id,
-  //       `سفارش #${order.orderNumber}`,
-  //     );
-
-  //     if (result.authority) {
-  //       order.payment.authority = result.authority;
-  //       await manager.save(order.payment);
-  //     }
-
-  //     return { paymentUrl: result.paymentUrl, authority: result.authority };
-  //   });
-  // }
-
-  // async initiateOnlinePayment(orderId: string) {
-  //   return this.dataSource.transaction(async (manager) => {
-  //     // Lock only the order row
-  //     const order = await manager
-  //       .createQueryBuilder(Order, 'order')
-  //       .setLock('pessimistic_write')
-  //       .where('order.id = :orderId', { orderId })
-  //       .getOne();
-
-  //     if (!order) {
-  //       throw new NotFoundException('سفارش یافت نشد');
-  //     }
-
-  //     // Fetch payment separately (without LEFT JOIN)
-  //     const payment = await manager.findOne(Payment, {
-  //       where: { orderId },
-  //     });
-
-  //     if (!payment || payment.method !== PaymentMethod.ONLINE) {
-  //       throw new BadRequestException('این سفارش پرداخت آنلاین ندارد');
-  //     }
-
-  //     if (payment.status !== PaymentStatus.PENDING) {
-  //       throw new BadRequestException('پرداخت قبلاً انجام شده است');
-  //     }
-
-  //     const result = await this.paymentProvider.initiatePayment(
-  //       Number(order.totalAmount),
-  //       order.id,
-  //       `سفارش #${order.orderNumber}`,
-  //     );
-
-  //     if (result.authority) {
-  //       payment.authority = result.authority;
-  //       await manager.save(payment);
-  //     }
-
-  //     return {
-  //       paymentUrl: result.paymentUrl,
-  //       authority: result.authority,
-  //     };
-  //   });
-  // }
-
   async initiateOnlinePayment(orderId: string) {
     return this.dataSource.transaction(async (manager) => {
       const order = await manager
@@ -141,13 +63,6 @@ export class PaymentsService {
   async verifyOnlinePayment(orderId: string, authority: string, status: string) {
     return this.dataSource.transaction(async (manager) => {
       // Lock the payment record for update to prevent concurrent modifications
-      // const payment = await manager
-      //   .createQueryBuilder(Payment, 'payment')
-      //   .setLock('pessimistic_write', undefined, ['order'])
-      //   .leftJoinAndSelect('payment.order', 'order')
-      //   .where({ orderId })
-      //   .getOne();
-
       const payment = await manager
         .createQueryBuilder(Payment, 'payment')
         .setLock('pessimistic_write', undefined, ['payment'])
@@ -191,17 +106,6 @@ export class PaymentsService {
       });
 
       if (result.success) {
-        // Use conditional update for idempotency
-        // const updateResult = await manager
-        //   .createQueryBuilder()
-        //   .update(Payment)
-        //   .set({ status: PaymentStatus.PAID })
-        //   .where('id = :id AND status = :currentStatus', {
-        //     id: payment.id,
-        //     currentStatus: PaymentStatus.PENDING,
-        //   })
-        //   .execute();
-
         const updateResult = await manager
           .createQueryBuilder()
           .update(Payment)
@@ -233,12 +137,6 @@ export class PaymentsService {
           }
           throw new BadRequestException('پرداخت تأیید نشد');
         }
-
-        // if (result.refId) {
-        //   payment.refId = result.refId;
-        //   await manager.save(payment);
-        // }
-        // payment.authority = authority;
 
         // Confirm order if still pending
         if (payment.order.status === OrderStatus.PENDING) {
