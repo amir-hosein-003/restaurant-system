@@ -45,7 +45,7 @@ import { Table } from './tables/table.entity';
           Table,
           PendingPasswordChange,
         ],
-        synchronize: config.get('NODE_ENV') !== 'production',
+        synchronize: false,
         logging: config.get('NODE_ENV') === 'development',
       }),
     }),
