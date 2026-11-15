@@ -3,7 +3,6 @@ import { ValidationPipe, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
-import { join } from 'path';
 import { AppModule } from './app.module';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 
@@ -33,10 +32,13 @@ async function bootstrap() {
     }),
   );
   app.useGlobalFilters(new HttpExceptionFilter());
-  app.useStaticAssets(join(process.cwd(), 'uploads'), { prefix: '/uploads/' });
 
-  const port = configService.get<number>('API_PORT', 4000);
-  await app.listen(port);
+  const port = Number(
+    configService.get<string>('PORT') ?? configService.get<string>('API_PORT') ?? 4000,
+  );
+
+  await app.listen(port, '0.0.0.0');
+
   logger.log(`API running on http://localhost:${port}/api`);
 }
 

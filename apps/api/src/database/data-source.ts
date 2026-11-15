@@ -1,6 +1,7 @@
 import 'reflect-metadata';
 
 import { DataSource } from 'typeorm';
+import { join } from 'path';
 
 import { User } from '../users/user.entity';
 import { Category } from '../categories/category.entity';
@@ -26,6 +27,6 @@ export default new DataSource({
     Table,
     PendingPasswordChange,
   ],
-  migrations: ['src/database/migrations/*.ts'],
+  migrations: [join(__dirname, 'migrations', '*{.js,.ts}')],
   synchronize: false,
 });
