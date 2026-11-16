@@ -23,10 +23,7 @@ export class OrdersService {
 
   constructor(
     @InjectRepository(Order) private ordersRepo: Repository<Order>,
-    @InjectRepository(OrderItem) private orderItemsRepo: Repository<OrderItem>,
     @InjectRepository(Payment) private paymentsRepo: Repository<Payment>,
-    @InjectRepository(Table) private tablesRepo: Repository<Table>,
-    @InjectRepository(MenuItem) private menuItemRepo: Repository<MenuItem>,
     private menuService: MenuService,
     private settingsService: SettingsService,
     private dataSource: DataSource,
@@ -59,8 +56,8 @@ export class OrdersService {
 
         // Check for active orders with pessimistic lock - all within same transaction
         const activeOrder = await manager
-          .createQueryBuilder(Order, 'order')
-          .setLock('pessimistic_write', undefined, ['order'])
+          .createQueryBuilder(Order, 'ord')
+          .setLock('pessimistic_write', undefined, ['ord'])
           .where({
             tableId: tableRecord.id,
             status: In([
