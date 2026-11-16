@@ -27,6 +27,7 @@ export class ZarinpalProvider extends PaymentProvider {
     const merchantId = this.config.get<string>('PAYMENT_MERCHANT_ID');
     const callbackUrl = this.config.get<string>('PAYMENT_CALLBACK_URL');
     const sandbox = this.config.get('PAYMENT_SANDBOX') === 'true';
+    const amountInRial = Math.round(amount * 10);
 
     if (!merchantId) {
       const authority = `MOCK-${randomBytes(8).toString('hex')}`;
@@ -48,7 +49,7 @@ export class ZarinpalProvider extends PaymentProvider {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           merchant_id: merchantId,
-          amount,
+          amount: amountInRial,
           callback_url: `${callbackUrl}?orderId=${orderId}`,
           description,
         }),
@@ -83,12 +84,14 @@ export class ZarinpalProvider extends PaymentProvider {
       ? 'https://sandbox.zarinpal.com/pg/v4/payment'
       : 'https://api.zarinpal.com/pg/v4/payment';
 
+    const amountInRial = Math.round(amount * 10);
+
     const response = await fetch(`${baseUrl}/verify.json`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         merchant_id: merchantId,
-        amount,
+        amount: amountInRial,
         authority,
       }),
     });
