@@ -12,7 +12,6 @@ export class PaymentsService {
 
   constructor(
     @InjectRepository(Payment) private paymentsRepo: Repository<Payment>,
-    @InjectRepository(Order) private ordersRepo: Repository<Order>,
     private dataSource: DataSource,
     private paymentProvider: ZarinpalProvider,
   ) {}
