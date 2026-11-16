@@ -59,8 +59,8 @@ export class OrdersService {
 
         // Check for active orders with pessimistic lock - all within same transaction
         const activeOrder = await manager
-          .createQueryBuilder(Order, 'order')
-          .setLock('pessimistic_write', undefined, ['order'])
+          .createQueryBuilder(Order, 'o')
+          .setLock('pessimistic_write', undefined, ['o'])
           .where({
             tableId: tableRecord.id,
             status: In([
